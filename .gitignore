@@ -1,0 +1,37 @@
+﻿# Raw and private / large data
+data/raw/
+data/processed/
+data/external/
+
+# Large scientific files
+*.zip
+*.pdf
+*.fits
+*.h5
+*.hdf5
+*.csv
+*.parquet
+
+# Python cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Python packaging
+*.egg-info/
+build/
+dist/
+
+# Environments and secrets
+.env
+.venv/
+*.env
+
+# Results that can be regenerated
+results/logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db

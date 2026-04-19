@@ -1,0 +1,20 @@
+﻿name: photsat
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - astropy
+  - astroquery
+  - jupyterlab
+  - ipykernel
+  - tqdm
+  - scikit-learn
+  - pytest
+  - ruff
+  - black
+  - pip
+  - batman-package

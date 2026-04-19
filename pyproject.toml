@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photsat-detectability"
+version = "0.1.0"
+description = "PhotSat exoplanet and eclipsing-binary detectability analysis"
+requires-python = ">=3.11"
+authors = [
+    { name = "Turkizat Abduwayit" }
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
