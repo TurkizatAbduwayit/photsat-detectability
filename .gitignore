@@ -35,3 +35,6 @@ results/logs/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# VS Code local settings
+.vscode/
