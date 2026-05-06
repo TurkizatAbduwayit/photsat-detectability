@@ -1,0 +1,2 @@
+period_days,epoch_days,duration_days,n_observations,n_in_event_points,n_sampled_events,max_points_in_single_event,min_points_in_sampled_event,sampled_event_indices
+30.0,0.0,0.25,791,6,3,3,1,"[0, 10, 11]"
