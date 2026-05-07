@@ -1,0 +1,14 @@
+filter_name,relation,color_bin,color_label,color_min,color_max,a,b,log_base
+PHOTSAT,photsat_mag,all,all colours,,,-11.7,0.92,ln
+UV,gaia_g,blue,-0.3 < GBP - GRP < -0.2,-0.3,-0.2,-5.23,0.4,log10
+UV,gaia_g,near_zero,-0.1 < GBP - GRP < 0.0,-0.1,0.0,-4.91,0.4,log10
+UV,gaia_g,solar,0.8 < GBP - GRP < 0.9,0.8,0.9,-3.65,0.4,log10
+UV,gaia_g,red,1.9 < GBP - GRP < 2.0,1.9,2.0,-2.45,0.4,log10
+WIDE,gaia_g,blue,-0.3 < GBP - GRP < -0.2,-0.3,-0.2,-4.99,0.4,log10
+WIDE,gaia_g,near_zero,-0.1 < GBP - GRP < 0.0,-0.1,0.0,-5.01,0.4,log10
+WIDE,gaia_g,solar,0.8 < GBP - GRP < 0.9,0.8,0.9,-5.07,0.4,log10
+WIDE,gaia_g,red,1.9 < GBP - GRP < 2.0,1.9,2.0,-5.08,0.4,log10
+RED,gaia_g,blue,-0.3 < GBP - GRP < -0.2,-0.3,-0.2,-4.89,0.4,log10
+RED,gaia_g,near_zero,-0.1 < GBP - GRP < 0.0,-0.1,0.0,-4.94,0.4,log10
+RED,gaia_g,solar,0.8 < GBP - GRP < 0.9,0.8,0.9,-5.13,0.4,log10
+RED,gaia_g,red,1.9 < GBP - GRP < 2.0,1.9,2.0,-5.26,0.4,log10
