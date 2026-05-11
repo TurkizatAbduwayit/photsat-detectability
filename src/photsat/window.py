@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from photsat.fov import PhotSatFOV
+
 POINTING_REQUIRED_COLUMNS = ("timestamp", "ra_deg", "dec_deg")
 
 
@@ -30,10 +32,9 @@ def get_observation_times(
     target_ra_deg: float,
     target_dec_deg: float,
     pointing: pd.DataFrame,
-    fov_radius_deg: float = 4.0,
     fov_model: object | None = None,
 ) -> pd.DataFrame:
-    """Return PhotSat pointing rows where a target is inside the selected FoV.
+    """Return PhotSat pointing rows where a target is inside the FoV.
 
     Parameters
     ----------
@@ -42,43 +43,18 @@ def get_observation_times(
     pointing
         Normalized PhotSat pointing dataframe. It must contain at least the
         columns ``timestamp``, ``ra_deg``, and ``dec_deg``.
-    fov_radius_deg
-        Radius of the circular field-of-view approximation in degrees. This is
-        used only when ``fov_model`` is not provided. Keeping this parameter
-        preserves the original Module 1-6 API.
     fov_model
-        Optional FoV model object with an ``evaluate(...)`` method, such as
-        ``photsat.fov.PhotSatFOV``. If omitted, the function uses the legacy
-        circular FoV approximation.
+        Optional FoV model object with an ``evaluate(...)`` method. If omitted,
+        the function uses ``PhotSatFOV()``, the active realistic PhotSat square
+        FoV model.
 
     Returns
     -------
     pandas.DataFrame
         Subset of the pointing dataframe for which the target is inside the
-        selected FoV. The returned dataframe always includes:
-
-        - ``pointing_index``
-        - ``target_ra_deg``
-        - ``target_dec_deg``
-        - ``angular_separation_deg``
-        - ``target_offset_x_deg``
-        - ``target_offset_y_deg``
-        - ``fov_x_deg``
-        - ``fov_y_deg``
-        - ``in_fov``
-        - ``fov_model_name``
-
-        PhotSat-specific models may add additional diagnostics such as
-        ``photsat_band``.
-
-    Notes
-    -----
-    The default call remains backward compatible with the previous circular
-    FoV implementation. Passing ``fov_model`` enables the newer square PhotSat
-    detector-footprint model without changing downstream Module 5/6 functions.
+        selected PhotSat FoV. The returned dataframe includes FoV diagnostics,
+        detector-frame offsets, and the WIDE/RED band label.
     """
-    from photsat.fov import CircularFOV
-
     target_ra_deg = float(target_ra_deg)
     target_dec_deg = float(target_dec_deg)
 
@@ -86,10 +62,7 @@ def get_observation_times(
     _validate_pointing_dataframe(pointing)
 
     if fov_model is None:
-        fov_radius_deg = float(fov_radius_deg)
-        if fov_radius_deg < 0.0:
-            raise ValueError("fov_radius_deg must be non-negative.")
-        fov_model = CircularFOV(radius_deg=fov_radius_deg)
+        fov_model = PhotSatFOV()
     elif not hasattr(fov_model, "evaluate"):
         raise TypeError("fov_model must provide an evaluate(...) method.")
 
@@ -116,6 +89,7 @@ def get_observation_times(
         "in_fov",
         "photsat_band",
     )
+
     for column in diagnostic_columns:
         if column in evaluation:
             values = evaluation[column]
@@ -142,19 +116,7 @@ def get_observation_times(
 
 
 def add_time_gaps(observations: pd.DataFrame) -> pd.DataFrame:
-    """Add the time gap since the previous observation in days.
-
-    Parameters
-    ----------
-    observations
-        Observation-window dataframe returned by ``get_observation_times``.
-
-    Returns
-    -------
-    pandas.DataFrame
-        Copy of the input dataframe with an additional column:
-        ``gap_since_previous_days``.
-    """
+    """Add the time gap since the previous observation in days."""
     if "timestamp" not in observations.columns:
         raise ValueError("observations must contain a 'timestamp' column.")
 
@@ -173,20 +135,7 @@ def add_time_gaps(observations: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarize_observation_window(observations: pd.DataFrame) -> dict[str, object]:
-    """Return a compact summary of an observation-window dataframe.
-
-    Parameters
-    ----------
-    observations
-        Observation-window dataframe returned by ``get_observation_times``.
-
-    Returns
-    -------
-    dict
-        Summary statistics including number of observations, time range,
-        unique observing days, time gaps, angular-separation range, and optional
-        FoV/band diagnostics when those columns are available.
-    """
+    """Return a compact summary of an observation-window dataframe."""
     if "timestamp" not in observations.columns:
         raise ValueError("observations must contain a 'timestamp' column.")
 

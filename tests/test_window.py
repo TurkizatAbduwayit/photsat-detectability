@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from photsat.fov import PhotSatFOV
 from photsat.window import (
     add_time_gaps,
     get_observation_times,
@@ -29,21 +30,27 @@ def _sample_pointing() -> pd.DataFrame:
     )
 
 
-def test_get_observation_times_returns_matching_rows():
+def test_get_observation_times_uses_photsat_fov_by_default():
     pointing = _sample_pointing()
 
     observations = get_observation_times(
         target_ra_deg=10.0,
         target_dec_deg=0.0,
         pointing=pointing,
-        fov_radius_deg=4.0,
     )
 
     assert len(observations) == 2
     assert list(observations["ra_deg"]) == [10.0, 12.0]
     assert np.allclose(observations["angular_separation_deg"], [0.0, 2.0])
+    assert "pointing_index" in observations.columns
     assert "target_ra_deg" in observations.columns
     assert "target_dec_deg" in observations.columns
+    assert "target_offset_x_deg" in observations.columns
+    assert "target_offset_y_deg" in observations.columns
+    assert "fov_x_deg" in observations.columns
+    assert "fov_y_deg" in observations.columns
+    assert "photsat_band" in observations.columns
+    assert set(observations["fov_model_name"]) == {"photsat_square"}
 
 
 def test_get_observation_times_handles_ra_wraparound():
@@ -53,7 +60,6 @@ def test_get_observation_times_handles_ra_wraparound():
         target_ra_deg=1.0,
         target_dec_deg=0.0,
         pointing=pointing,
-        fov_radius_deg=3.0,
     )
 
     assert len(observations) == 1
@@ -68,11 +74,31 @@ def test_get_observation_times_returns_empty_dataframe_when_no_matches():
         target_ra_deg=200.0,
         target_dec_deg=0.0,
         pointing=pointing,
-        fov_radius_deg=1.0,
     )
 
     assert len(observations) == 0
     assert "angular_separation_deg" in observations.columns
+    assert "photsat_band" in observations.columns
+
+
+def test_get_observation_times_accepts_custom_photsat_fov_model():
+    pointing = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(["2028-01-01 00:00:00", "2028-01-01 00:01:00"]),
+            "ra_deg": [11.0, 9.0],
+            "dec_deg": [0.0, 0.0],
+        }
+    )
+
+    observations = get_observation_times(
+        target_ra_deg=10.0,
+        target_dec_deg=1.0,
+        pointing=pointing,
+        fov_model=PhotSatFOV(valid_bands=("WIDE",)),
+    )
+
+    assert len(observations) == 1
+    assert observations.loc[0, "photsat_band"] == "WIDE"
 
 
 def test_get_observation_times_rejects_missing_columns():
@@ -88,7 +114,6 @@ def test_get_observation_times_rejects_missing_columns():
             target_ra_deg=10.0,
             target_dec_deg=0.0,
             pointing=pointing,
-            fov_radius_deg=4.0,
         )
 
 
@@ -100,7 +125,6 @@ def test_get_observation_times_rejects_invalid_target_coordinates():
             target_ra_deg=360.0,
             target_dec_deg=0.0,
             pointing=pointing,
-            fov_radius_deg=4.0,
         )
 
     with pytest.raises(ValueError, match="target_dec_deg"):
@@ -108,19 +132,18 @@ def test_get_observation_times_rejects_invalid_target_coordinates():
             target_ra_deg=10.0,
             target_dec_deg=91.0,
             pointing=pointing,
-            fov_radius_deg=4.0,
         )
 
 
-def test_get_observation_times_rejects_negative_fov_radius():
+def test_get_observation_times_rejects_invalid_fov_model():
     pointing = _sample_pointing()
 
-    with pytest.raises(ValueError, match="fov_radius_deg"):
+    with pytest.raises(TypeError, match="evaluate"):
         get_observation_times(
             target_ra_deg=10.0,
             target_dec_deg=0.0,
             pointing=pointing,
-            fov_radius_deg=-1.0,
+            fov_model=object(),
         )
 
 
@@ -163,7 +186,6 @@ def test_summarize_observation_window_nonempty():
         target_ra_deg=10.0,
         target_dec_deg=0.0,
         pointing=pointing,
-        fov_radius_deg=3.0,
     )
 
     summary = summarize_observation_window(observations)
@@ -175,6 +197,8 @@ def test_summarize_observation_window_nonempty():
     assert np.isclose(summary["median_gap_days"], 0.5)
     assert np.isclose(summary["min_angular_separation_deg"], 0.0)
     assert np.isclose(summary["max_angular_separation_deg"], 2.0)
+    assert summary["fov_model_names"] == "photsat_square"
+    assert summary["n_photsat_band_observations"] == 3
 
 
 def test_summarize_observation_window_empty():
@@ -182,6 +206,7 @@ def test_summarize_observation_window_empty():
         {
             "timestamp": pd.to_datetime([]),
             "angular_separation_deg": [],
+            "photsat_band": [],
         }
     )
 
@@ -192,80 +217,3 @@ def test_summarize_observation_window_empty():
     assert summary["end_time"] is None
     assert summary["n_unique_days"] == 0
     assert summary["median_gap_days"] is None
-
-
-def test_get_observation_times_old_api_still_returns_diagnostics():
-    pointing = _sample_pointing()
-
-    observations = get_observation_times(
-        target_ra_deg=10.0,
-        target_dec_deg=0.0,
-        pointing=pointing,
-        fov_radius_deg=4.0,
-    )
-
-    assert len(observations) == 2
-    assert list(observations["ra_deg"]) == [10.0, 12.0]
-    assert "pointing_index" in observations.columns
-    assert "in_fov" in observations.columns
-    assert "fov_model_name" in observations.columns
-    assert set(observations["fov_model_name"]) == {"circular"}
-
-
-def test_get_observation_times_accepts_photsat_fov_model():
-    from photsat.fov import PhotSatFOV
-
-    pointing = _sample_pointing()
-    model = PhotSatFOV()
-
-    observations = get_observation_times(
-        target_ra_deg=10.0,
-        target_dec_deg=0.0,
-        pointing=pointing,
-        fov_model=model,
-    )
-
-    assert len(observations) == 2
-    assert list(observations["ra_deg"]) == [10.0, 12.0]
-    assert "target_offset_x_deg" in observations.columns
-    assert "target_offset_y_deg" in observations.columns
-    assert "fov_x_deg" in observations.columns
-    assert "fov_y_deg" in observations.columns
-    assert "photsat_band" in observations.columns
-    assert set(observations["fov_model_name"]) == {"photsat_square"}
-
-
-def test_summarize_observation_window_includes_photsat_fov_diagnostics():
-    from photsat.fov import PhotSatFOV
-
-    pointing = pd.DataFrame(
-        {
-            "timestamp": pd.to_datetime(
-                [
-                    "2028-01-01 00:00:00",
-                    "2028-01-01 00:01:00",
-                    "2028-01-01 00:02:00",
-                ]
-            ),
-            "ra_deg": [11.0, 9.0, 30.0],
-            "dec_deg": [0.0, 0.0, 0.0],
-            "month": [1, 1, 1],
-        }
-    )
-
-    observations = get_observation_times(
-        target_ra_deg=10.0,
-        target_dec_deg=1.0,
-        pointing=pointing,
-        fov_model=PhotSatFOV(),
-    )
-
-    summary = summarize_observation_window(observations)
-
-    assert summary["n_observations"] == 2
-    assert summary["fov_model_names"] == "photsat_square"
-    assert summary["n_wide_observations"] == 1
-    assert summary["n_red_observations"] == 1
-    assert summary["n_photsat_band_observations"] == 2
-    assert summary["max_abs_fov_x_deg"] is not None
-    assert summary["max_abs_fov_y_deg"] is not None

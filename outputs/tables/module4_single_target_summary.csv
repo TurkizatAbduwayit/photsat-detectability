@@ -1,2 +1,2 @@
-target_name,ra_deg,dec_deg,fov_radius_deg,n_observations,n_unique_days,start_time,end_time,time_span_days,median_gap_hours,p10_gap_hours,p90_gap_hours,max_gap_days
-pointing_row_0_sanity_target,332.05877569342545,-11.474918395157134,4.0,791,116,2028-01-01,2028-12-29 17:24:57,363.72565972222225,1.4791666666666667,0.016666666666666666,57.83775,96.52851851851852
+n_observations,start_time,end_time,n_unique_days,median_gap_days,min_gap_days,max_gap_days,min_angular_separation_deg,max_angular_separation_deg,fov_model_names,n_wide_observations,n_red_observations,n_photsat_band_observations,max_abs_fov_x_deg,max_abs_fov_y_deg,target_name,target_ra_deg,target_dec_deg
+964,2028-01-01,2028-12-29 17:24:57,122,0.0609375,0.0006944444444444445,96.52851851851852,0.0,5.582086845228707,photsat_square,414,550,964,4.004144651384546,3.997485646453824,pointing_row_0_sanity_target,332.05877569342545,-11.474918395157134
