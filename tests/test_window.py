@@ -192,3 +192,44 @@ def test_summarize_observation_window_empty():
     assert summary["end_time"] is None
     assert summary["n_unique_days"] == 0
     assert summary["median_gap_days"] is None
+
+
+def test_get_observation_times_old_api_still_returns_diagnostics():
+    pointing = _sample_pointing()
+
+    observations = get_observation_times(
+        target_ra_deg=10.0,
+        target_dec_deg=0.0,
+        pointing=pointing,
+        fov_radius_deg=4.0,
+    )
+
+    assert len(observations) == 2
+    assert list(observations["ra_deg"]) == [10.0, 12.0]
+    assert "pointing_index" in observations.columns
+    assert "in_fov" in observations.columns
+    assert "fov_model_name" in observations.columns
+    assert set(observations["fov_model_name"]) == {"circular"}
+
+
+def test_get_observation_times_accepts_photsat_fov_model():
+    from photsat.fov import PhotSatFOV
+
+    pointing = _sample_pointing()
+    model = PhotSatFOV()
+
+    observations = get_observation_times(
+        target_ra_deg=10.0,
+        target_dec_deg=0.0,
+        pointing=pointing,
+        fov_model=model,
+    )
+
+    assert len(observations) == 2
+    assert list(observations["ra_deg"]) == [10.0, 12.0]
+    assert "target_offset_x_deg" in observations.columns
+    assert "target_offset_y_deg" in observations.columns
+    assert "fov_x_deg" in observations.columns
+    assert "fov_y_deg" in observations.columns
+    assert "photsat_band" in observations.columns
+    assert set(observations["fov_model_name"]) == {"photsat_square"}

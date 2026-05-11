@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import pandas as pd
 
-from photsat.coordinates import angular_separation_deg
-
 POINTING_REQUIRED_COLUMNS = ("timestamp", "ra_deg", "dec_deg")
 
 
@@ -33,8 +31,9 @@ def get_observation_times(
     target_dec_deg: float,
     pointing: pd.DataFrame,
     fov_radius_deg: float = 4.0,
+    fov_model: object | None = None,
 ) -> pd.DataFrame:
-    """Return PhotSat pointing rows where a target is inside the circular FoV.
+    """Return PhotSat pointing rows where a target is inside the selected FoV.
 
     Parameters
     ----------
@@ -44,48 +43,91 @@ def get_observation_times(
         Normalized PhotSat pointing dataframe. It must contain at least the
         columns ``timestamp``, ``ra_deg``, and ``dec_deg``.
     fov_radius_deg
-        Radius of the circular field-of-view approximation in degrees.
+        Radius of the circular field-of-view approximation in degrees. This is
+        used only when ``fov_model`` is not provided. Keeping this parameter
+        preserves the original Module 1-6 API.
+    fov_model
+        Optional FoV model object with an ``evaluate(...)`` method, such as
+        ``photsat.fov.PhotSatFOV``. If omitted, the function uses the legacy
+        circular FoV approximation.
 
     Returns
     -------
     pandas.DataFrame
         Subset of the pointing dataframe for which the target is inside the
-        circular FoV approximation. The returned dataframe includes three
-        additional columns:
+        selected FoV. The returned dataframe always includes:
 
+        - ``pointing_index``
         - ``target_ra_deg``
         - ``target_dec_deg``
         - ``angular_separation_deg``
+        - ``target_offset_x_deg``
+        - ``target_offset_y_deg``
+        - ``fov_x_deg``
+        - ``fov_y_deg``
+        - ``in_fov``
+        - ``fov_model_name``
+
+        PhotSat-specific models may add additional diagnostics such as
+        ``photsat_band``.
 
     Notes
     -----
-    This is the first operational version of the PhotSat observation-window
-    function. It uses a circular FoV approximation. Later, this can be replaced
-    or complemented by a square field-of-view or detector-footprint model.
+    The default call remains backward compatible with the previous circular
+    FoV implementation. Passing ``fov_model`` enables the newer square PhotSat
+    detector-footprint model without changing downstream Module 5/6 functions.
     """
+    from photsat.fov import CircularFOV
+
     target_ra_deg = float(target_ra_deg)
     target_dec_deg = float(target_dec_deg)
-    fov_radius_deg = float(fov_radius_deg)
 
     _validate_target_coordinates(target_ra_deg, target_dec_deg)
     _validate_pointing_dataframe(pointing)
 
-    if fov_radius_deg < 0.0:
-        raise ValueError("fov_radius_deg must be non-negative.")
+    if fov_model is None:
+        fov_radius_deg = float(fov_radius_deg)
+        if fov_radius_deg < 0.0:
+            raise ValueError("fov_radius_deg must be non-negative.")
+        fov_model = CircularFOV(radius_deg=fov_radius_deg)
+    elif not hasattr(fov_model, "evaluate"):
+        raise TypeError("fov_model must provide an evaluate(...) method.")
 
-    separations = angular_separation_deg(
-        target_ra_deg,
-        target_dec_deg,
-        pointing["ra_deg"].to_numpy(dtype=float),
-        pointing["dec_deg"].to_numpy(dtype=float),
+    evaluation = fov_model.evaluate(
+        target_ra_deg=target_ra_deg,
+        target_dec_deg=target_dec_deg,
+        pointing_ra_deg=pointing["ra_deg"].to_numpy(dtype=float),
+        pointing_dec_deg=pointing["dec_deg"].to_numpy(dtype=float),
     )
 
-    mask = separations <= fov_radius_deg
+    mask = pd.Series(evaluation["in_fov"], index=pointing.index, dtype=bool)
 
     observations = pointing.loc[mask].copy()
+    observations["pointing_index"] = observations.index
     observations["target_ra_deg"] = target_ra_deg
     observations["target_dec_deg"] = target_dec_deg
-    observations["angular_separation_deg"] = separations[mask]
+
+    diagnostic_columns = (
+        "angular_separation_deg",
+        "target_offset_x_deg",
+        "target_offset_y_deg",
+        "fov_x_deg",
+        "fov_y_deg",
+        "in_fov",
+        "photsat_band",
+    )
+    for column in diagnostic_columns:
+        if column in evaluation:
+            values = evaluation[column]
+            if isinstance(values, str):
+                observations[column] = values
+            else:
+                observations[column] = pd.Series(values, index=pointing.index).loc[mask]
+
+    observations["fov_model_name"] = evaluation.get(
+        "fov_model_name",
+        getattr(fov_model, "name", type(fov_model).__name__),
+    )
 
     observations["timestamp"] = pd.to_datetime(
         observations["timestamp"], errors="coerce"
