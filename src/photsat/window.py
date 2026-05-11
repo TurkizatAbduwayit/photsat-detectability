@@ -184,23 +184,32 @@ def summarize_observation_window(observations: pd.DataFrame) -> dict[str, object
     -------
     dict
         Summary statistics including number of observations, time range,
-        unique observing days, time gaps, and angular-separation range.
+        unique observing days, time gaps, angular-separation range, and optional
+        FoV/band diagnostics when those columns are available.
     """
     if "timestamp" not in observations.columns:
         raise ValueError("observations must contain a 'timestamp' column.")
 
+    empty_summary = {
+        "n_observations": 0,
+        "start_time": None,
+        "end_time": None,
+        "n_unique_days": 0,
+        "median_gap_days": None,
+        "min_gap_days": None,
+        "max_gap_days": None,
+        "min_angular_separation_deg": None,
+        "max_angular_separation_deg": None,
+        "fov_model_names": None,
+        "n_wide_observations": 0,
+        "n_red_observations": 0,
+        "n_photsat_band_observations": 0,
+        "max_abs_fov_x_deg": None,
+        "max_abs_fov_y_deg": None,
+    }
+
     if len(observations) == 0:
-        return {
-            "n_observations": 0,
-            "start_time": None,
-            "end_time": None,
-            "n_unique_days": 0,
-            "median_gap_days": None,
-            "min_gap_days": None,
-            "max_gap_days": None,
-            "min_angular_separation_deg": None,
-            "max_angular_separation_deg": None,
-        }
+        return empty_summary
 
     result = add_time_gaps(observations)
     gaps = result["gap_since_previous_days"].dropna()
@@ -212,6 +221,34 @@ def summarize_observation_window(observations: pd.DataFrame) -> dict[str, object
         min_sep = None
         max_sep = None
 
+    if "fov_model_name" in result.columns:
+        fov_model_names = sorted(
+            result["fov_model_name"].dropna().astype(str).unique().tolist()
+        )
+        fov_model_names_text = ",".join(fov_model_names) if fov_model_names else None
+    else:
+        fov_model_names_text = None
+
+    if "photsat_band" in result.columns:
+        band_counts = result["photsat_band"].dropna().astype(str).value_counts()
+        n_wide = int(band_counts.get("WIDE", 0))
+        n_red = int(band_counts.get("RED", 0))
+        n_band = int(n_wide + n_red)
+    else:
+        n_wide = 0
+        n_red = 0
+        n_band = 0
+
+    if "fov_x_deg" in result.columns:
+        max_abs_fov_x = float(result["fov_x_deg"].abs().max())
+    else:
+        max_abs_fov_x = None
+
+    if "fov_y_deg" in result.columns:
+        max_abs_fov_y = float(result["fov_y_deg"].abs().max())
+    else:
+        max_abs_fov_y = None
+
     return {
         "n_observations": len(result),
         "start_time": result["timestamp"].min(),
@@ -222,4 +259,10 @@ def summarize_observation_window(observations: pd.DataFrame) -> dict[str, object
         "max_gap_days": float(gaps.max()) if not gaps.empty else None,
         "min_angular_separation_deg": min_sep,
         "max_angular_separation_deg": max_sep,
+        "fov_model_names": fov_model_names_text,
+        "n_wide_observations": n_wide,
+        "n_red_observations": n_red,
+        "n_photsat_band_observations": n_band,
+        "max_abs_fov_x_deg": max_abs_fov_x,
+        "max_abs_fov_y_deg": max_abs_fov_y,
     }

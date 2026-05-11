@@ -12,6 +12,7 @@ relation because the published coefficients are the natural-log equivalent of
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -451,3 +452,134 @@ def estimate_detectability_threshold(
 
     depth = snr_threshold * sigma_array / np.sqrt(n_array)
     return _maybe_scalar(sigma_flux_fraction, depth)
+
+
+def photometric_sigma_mag_for_bands(
+    magnitude: float | np.ndarray,
+    bands: str | Sequence[str] | np.ndarray,
+    color_bin: str = "solar",
+    relation: str = "gaia_g",
+    exposure_time_s: float = 1.0,
+    n_obs: int | float = PHOTSAT_ONBOARD_COADD_NOBS,
+) -> float | np.ndarray:
+    """Estimate magnitude uncertainty for one or more PhotSat bands.
+
+    Parameters
+    ----------
+    magnitude
+        Gaia G magnitude when using the default ``relation='gaia_g'``.
+    bands
+        PhotSat band label or labels. Supported labels are ``UV``, ``WIDE``,
+        ``VIS1``, ``WIDE/VIS1``, and ``RED``.
+    color_bin
+        Gaia colour-bin key: ``blue``, ``near_zero``, ``solar``, or ``red``.
+    relation
+        Currently expected to be ``gaia_g`` for band-specific uncertainties.
+    exposure_time_s, n_obs
+        Exposure/coadd scaling parameters. The default corresponds to the
+        PhotSat onboard 50 x 1 s coadd used in the Module 6 baseline.
+
+    Returns
+    -------
+    float or numpy.ndarray
+        Magnitude uncertainty for each requested band.
+    """
+    magnitude_array = _as_float_array(magnitude, "magnitude")
+    raw_bands = np.asarray(bands, dtype=object)
+
+    try:
+        magnitude_grid, band_grid = np.broadcast_arrays(magnitude_array, raw_bands)
+    except ValueError as exc:
+        raise ValueError("magnitude and bands must be broadcast-compatible.") from exc
+
+    normalized_bands = np.asarray(
+        [_normalize_filter_name(str(band)) for band in band_grid.ravel()],
+        dtype=object,
+    ).reshape(band_grid.shape)
+
+    sigma = np.empty(magnitude_grid.shape, dtype=float)
+
+    for filter_name in np.unique(normalized_bands):
+        if filter_name not in GAIA_G_COEFFICIENTS:
+            available = sorted(GAIA_G_COEFFICIENTS)
+            raise ValueError(
+                f"Unsupported band={filter_name!r}; available bands: {available}"
+            )
+
+        mask = normalized_bands == filter_name
+        sigma[mask] = photometric_sigma_mag(
+            magnitude=magnitude_grid[mask],
+            filter_name=filter_name,
+            color_bin=color_bin,
+            relation=relation,
+            exposure_time_s=exposure_time_s,
+            n_obs=n_obs,
+        )
+
+    return _maybe_scalar(magnitude, sigma)
+
+
+def photometric_sigma_flux_fraction_for_bands(
+    magnitude: float | np.ndarray,
+    bands: str | Sequence[str] | np.ndarray,
+    color_bin: str = "solar",
+    relation: str = "gaia_g",
+    exposure_time_s: float = 1.0,
+    n_obs: int | float = PHOTSAT_ONBOARD_COADD_NOBS,
+) -> float | np.ndarray:
+    """Estimate fractional-flux uncertainty for one or more PhotSat bands."""
+    sigma_mag = photometric_sigma_mag_for_bands(
+        magnitude=magnitude,
+        bands=bands,
+        color_bin=color_bin,
+        relation=relation,
+        exposure_time_s=exposure_time_s,
+        n_obs=n_obs,
+    )
+    return mag_uncertainty_to_flux_fraction(sigma_mag)
+
+
+def effective_sigma_flux_fraction(
+    sigma_flux_fraction: float | np.ndarray,
+) -> float:
+    """Return inverse-variance combined uncertainty for independent points."""
+    sigma_array = _as_float_array(sigma_flux_fraction, "sigma_flux_fraction")
+
+    if sigma_array.size == 0:
+        raise ValueError("sigma_flux_fraction must contain at least one value.")
+
+    if np.any(sigma_array <= 0.0):
+        raise ValueError("sigma_flux_fraction must be positive.")
+
+    inverse_variance_sum = np.sum(1.0 / np.square(sigma_array))
+    return float(1.0 / np.sqrt(inverse_variance_sum))
+
+
+def event_snr_from_flux_uncertainties(
+    depth_flux: float | np.ndarray,
+    sigma_flux_fraction: float | np.ndarray,
+) -> float | np.ndarray:
+    """Return event S/N for independent points with possibly different errors."""
+    depth_array = _as_float_array(depth_flux, "depth_flux")
+
+    if np.any(depth_array < 0.0):
+        raise ValueError("depth_flux must be non-negative.")
+
+    effective_sigma = effective_sigma_flux_fraction(sigma_flux_fraction)
+    snr = depth_array / effective_sigma
+
+    return _maybe_scalar(depth_flux, snr)
+
+
+def estimate_depth_threshold_from_flux_uncertainties(
+    sigma_flux_fraction: float | np.ndarray,
+    snr_threshold: float = 7.1,
+) -> float:
+    """Estimate minimum event depth for a target S/N with unequal errors."""
+    snr_threshold = float(snr_threshold)
+
+    if not np.isfinite(snr_threshold) or snr_threshold <= 0.0:
+        raise ValueError("snr_threshold must be a finite positive number.")
+
+    effective_sigma = effective_sigma_flux_fraction(sigma_flux_fraction)
+    return float(snr_threshold * effective_sigma)

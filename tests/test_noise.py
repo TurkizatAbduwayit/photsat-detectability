@@ -5,11 +5,16 @@ import pytest
 
 from photsat.noise import (
     MAG_TO_FLUX_FACTOR,
+    effective_sigma_flux_fraction,
+    estimate_depth_threshold_from_flux_uncertainties,
     estimate_detectability_threshold,
     event_snr,
+    event_snr_from_flux_uncertainties,
     mag_uncertainty_to_flux_fraction,
+    photometric_sigma_flux_fraction_for_bands,
     photometric_sigma_mag,
     photometric_sigma_mag_1s,
+    photometric_sigma_mag_for_bands,
     scale_sigma_mag,
     select_noise_coefficient,
     single_point_snr,
@@ -127,3 +132,90 @@ def test_invalid_physical_inputs_raise_errors():
 
     with pytest.raises(ValueError, match="radius_ratio"):
         transit_depth_from_radius_ratio(-0.1)
+
+
+def test_photometric_sigma_mag_for_bands_matches_individual_filters():
+    bands = np.array(["WIDE", "RED"])
+    sigma = photometric_sigma_mag_for_bands(
+        magnitude=10.0,
+        bands=bands,
+        color_bin="solar",
+        exposure_time_s=1.0,
+        n_obs=50,
+    )
+
+    expected_wide = photometric_sigma_mag(
+        magnitude=10.0,
+        filter_name="WIDE",
+        color_bin="solar",
+        exposure_time_s=1.0,
+        n_obs=50,
+    )
+    expected_red = photometric_sigma_mag(
+        magnitude=10.0,
+        filter_name="RED",
+        color_bin="solar",
+        exposure_time_s=1.0,
+        n_obs=50,
+    )
+
+    assert np.allclose(sigma, np.array([expected_wide, expected_red]))
+
+
+def test_photometric_sigma_flux_fraction_for_bands_is_positive():
+    sigma_flux = photometric_sigma_flux_fraction_for_bands(
+        magnitude=10.0,
+        bands=np.array(["WIDE", "RED", "WIDE"]),
+        color_bin="solar",
+        exposure_time_s=1.0,
+        n_obs=50,
+    )
+
+    assert isinstance(sigma_flux, np.ndarray)
+    assert sigma_flux.shape == (3,)
+    assert np.all(sigma_flux > 0.0)
+
+
+def test_band_aware_event_snr_matches_equal_error_case():
+    depth_flux = 0.01
+    sigma_flux = np.array([0.001, 0.001, 0.001, 0.001])
+
+    old_snr = event_snr(
+        depth_flux=depth_flux,
+        sigma_flux_fraction=0.001,
+        n_in_event_points=4,
+    )
+    new_snr = event_snr_from_flux_uncertainties(
+        depth_flux=depth_flux,
+        sigma_flux_fraction=sigma_flux,
+    )
+
+    assert np.isclose(new_snr, old_snr)
+
+
+def test_effective_sigma_flux_fraction_uses_inverse_variance_sum():
+    sigma_flux = np.array([0.001, 0.002])
+    effective = effective_sigma_flux_fraction(sigma_flux)
+
+    expected = 1.0 / np.sqrt((1.0 / 0.001**2) + (1.0 / 0.002**2))
+    assert np.isclose(effective, expected)
+
+
+def test_depth_threshold_from_flux_uncertainties():
+    sigma_flux = np.array([0.001, 0.001, 0.001, 0.001])
+
+    threshold = estimate_depth_threshold_from_flux_uncertainties(
+        sigma_flux_fraction=sigma_flux,
+        snr_threshold=10.0,
+    )
+
+    assert np.isclose(threshold, 0.005)
+
+
+def test_photometric_sigma_mag_for_bands_rejects_outside_band():
+    with pytest.raises(ValueError, match="Unsupported band"):
+        photometric_sigma_mag_for_bands(
+            magnitude=10.0,
+            bands=np.array(["WIDE", "OUT"]),
+            color_bin="solar",
+        )

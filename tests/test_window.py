@@ -233,3 +233,39 @@ def test_get_observation_times_accepts_photsat_fov_model():
     assert "fov_y_deg" in observations.columns
     assert "photsat_band" in observations.columns
     assert set(observations["fov_model_name"]) == {"photsat_square"}
+
+
+def test_summarize_observation_window_includes_photsat_fov_diagnostics():
+    from photsat.fov import PhotSatFOV
+
+    pointing = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(
+                [
+                    "2028-01-01 00:00:00",
+                    "2028-01-01 00:01:00",
+                    "2028-01-01 00:02:00",
+                ]
+            ),
+            "ra_deg": [11.0, 9.0, 30.0],
+            "dec_deg": [0.0, 0.0, 0.0],
+            "month": [1, 1, 1],
+        }
+    )
+
+    observations = get_observation_times(
+        target_ra_deg=10.0,
+        target_dec_deg=1.0,
+        pointing=pointing,
+        fov_model=PhotSatFOV(),
+    )
+
+    summary = summarize_observation_window(observations)
+
+    assert summary["n_observations"] == 2
+    assert summary["fov_model_names"] == "photsat_square"
+    assert summary["n_wide_observations"] == 1
+    assert summary["n_red_observations"] == 1
+    assert summary["n_photsat_band_observations"] == 2
+    assert summary["max_abs_fov_x_deg"] is not None
+    assert summary["max_abs_fov_y_deg"] is not None
