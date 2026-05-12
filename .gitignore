@@ -12,6 +12,10 @@ data/external/
 *.csv
 *.parquet
 
+# Small regenerated science tables kept for reproducibility
+!outputs/tables/
+!outputs/tables/*.csv
+
 # Python cache
 __pycache__/
 *.pyc

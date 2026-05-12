@@ -88,6 +88,8 @@ def get_observation_times(
         "fov_y_deg",
         "in_fov",
         "photsat_band",
+        "is_sector_boundary",
+        "boundary_policy",
     )
 
     for column in diagnostic_columns:
@@ -152,6 +154,7 @@ def summarize_observation_window(observations: pd.DataFrame) -> dict[str, object
         "fov_model_names": None,
         "n_wide_observations": 0,
         "n_red_observations": 0,
+        "n_sector_boundary_observations": 0,
         "n_photsat_band_observations": 0,
         "max_abs_fov_x_deg": None,
         "max_abs_fov_y_deg": None,
@@ -182,10 +185,12 @@ def summarize_observation_window(observations: pd.DataFrame) -> dict[str, object
         band_counts = result["photsat_band"].dropna().astype(str).value_counts()
         n_wide = int(band_counts.get("WIDE", 0))
         n_red = int(band_counts.get("RED", 0))
+        n_boundary = int(band_counts.get("BOUNDARY", 0))
         n_band = int(n_wide + n_red)
     else:
         n_wide = 0
         n_red = 0
+        n_boundary = 0
         n_band = 0
 
     if "fov_x_deg" in result.columns:
@@ -211,6 +216,7 @@ def summarize_observation_window(observations: pd.DataFrame) -> dict[str, object
         "fov_model_names": fov_model_names_text,
         "n_wide_observations": n_wide,
         "n_red_observations": n_red,
+        "n_sector_boundary_observations": n_boundary,
         "n_photsat_band_observations": n_band,
         "max_abs_fov_x_deg": max_abs_fov_x,
         "max_abs_fov_y_deg": max_abs_fov_y,

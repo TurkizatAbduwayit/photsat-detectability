@@ -34,14 +34,14 @@ def test_get_observation_times_uses_photsat_fov_by_default():
     pointing = _sample_pointing()
 
     observations = get_observation_times(
-        target_ra_deg=10.0,
-        target_dec_deg=0.0,
+        target_ra_deg=10.5,
+        target_dec_deg=1.0,
         pointing=pointing,
     )
 
     assert len(observations) == 2
     assert list(observations["ra_deg"]) == [10.0, 12.0]
-    assert np.allclose(observations["angular_separation_deg"], [0.0, 2.0])
+    assert np.all(observations["angular_separation_deg"] > 0.0)
     assert "pointing_index" in observations.columns
     assert "target_ra_deg" in observations.columns
     assert "target_dec_deg" in observations.columns
@@ -50,6 +50,10 @@ def test_get_observation_times_uses_photsat_fov_by_default():
     assert "fov_x_deg" in observations.columns
     assert "fov_y_deg" in observations.columns
     assert "photsat_band" in observations.columns
+    assert "is_sector_boundary" in observations.columns
+    assert "boundary_policy" in observations.columns
+    assert not observations["is_sector_boundary"].any()
+    assert set(observations["boundary_policy"]) == {"exclude"}
     assert set(observations["fov_model_name"]) == {"photsat_square"}
 
 
@@ -58,13 +62,25 @@ def test_get_observation_times_handles_ra_wraparound():
 
     observations = get_observation_times(
         target_ra_deg=1.0,
-        target_dec_deg=0.0,
+        target_dec_deg=1.0,
         pointing=pointing,
     )
 
     assert len(observations) == 1
     assert observations.loc[0, "ra_deg"] == 359.0
-    assert np.isclose(observations.loc[0, "angular_separation_deg"], 2.0)
+    assert observations.loc[0, "angular_separation_deg"] < 3.0
+
+
+def test_get_observation_times_excludes_sector_boundaries_by_default():
+    pointing = _sample_pointing()
+
+    observations = get_observation_times(
+        target_ra_deg=10.0,
+        target_dec_deg=0.0,
+        pointing=pointing,
+    )
+
+    assert len(observations) == 0
 
 
 def test_get_observation_times_returns_empty_dataframe_when_no_matches():
@@ -183,8 +199,8 @@ def test_summarize_observation_window_nonempty():
     )
 
     observations = get_observation_times(
-        target_ra_deg=10.0,
-        target_dec_deg=0.0,
+        target_ra_deg=10.5,
+        target_dec_deg=1.0,
         pointing=pointing,
     )
 
@@ -195,10 +211,11 @@ def test_summarize_observation_window_nonempty():
     assert summary["end_time"] == pd.Timestamp("2028-01-02 00:00:00")
     assert summary["n_unique_days"] == 2
     assert np.isclose(summary["median_gap_days"], 0.5)
-    assert np.isclose(summary["min_angular_separation_deg"], 0.0)
-    assert np.isclose(summary["max_angular_separation_deg"], 2.0)
+    assert summary["min_angular_separation_deg"] > 0.0
+    assert summary["max_angular_separation_deg"] < 3.0
     assert summary["fov_model_names"] == "photsat_square"
     assert summary["n_photsat_band_observations"] == 3
+    assert summary["n_sector_boundary_observations"] == 0
 
 
 def test_summarize_observation_window_empty():

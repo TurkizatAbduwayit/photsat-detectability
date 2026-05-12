@@ -1,0 +1,7 @@
+parameter,value,unit,interpretation,caveat
+full_width_deg,8.0,deg,Full PhotSat square FoV width,Roll angle is provisional because pointing files contain RA/Dec only
+full_height_deg,8.0,deg,Full PhotSat square FoV height,Roll angle is provisional because pointing files contain RA/Dec only
+sector_width_deg,4.0,deg,Width of one WIDE/RED quadrant,Derived from the 2 x 2 sector layout
+sector_height_deg,4.0,deg,Height of one WIDE/RED quadrant,Derived from the 2 x 2 sector layout
+roll_angle_deg,0.0,deg,Detector roll angle on sky,Default value; not provided in pointing file
+boundary_policy,exclude,policy,Treatment of exact WIDE/RED sector-boundary hits,Conservative default; boundary points are excluded from the science window

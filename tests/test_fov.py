@@ -48,9 +48,9 @@ def test_rotate_offsets_roll_90():
 
 def test_photsat_fov_accepts_square_footprint():
     mask = is_within_photsat_fov(
-        target_ra_deg=0.0,
-        target_dec_deg=0.0,
-        pointing_ra_deg=np.array([0.0, 356.1, 355.9]),
+        target_ra_deg=0.5,
+        target_dec_deg=0.5,
+        pointing_ra_deg=np.array([0.0, 356.7, 356.4]),
         pointing_dec_deg=np.array([0.0, 0.0, 0.0]),
     )
 
@@ -88,19 +88,74 @@ def test_roll_angle_affects_single_band_selection():
 
     no_roll_selected = no_roll.contains(
         target_ra_deg=3.0,
-        target_dec_deg=0.0,
+        target_dec_deg=1.0,
         pointing_ra_deg=0.0,
         pointing_dec_deg=0.0,
     )
     roll_90_selected = roll_90.contains(
         target_ra_deg=3.0,
-        target_dec_deg=0.0,
+        target_dec_deg=1.0,
         pointing_ra_deg=0.0,
         pointing_dec_deg=0.0,
     )
 
     assert no_roll_selected is False
     assert roll_90_selected is True
+
+
+def test_default_boundary_policy_excludes_sector_boundaries():
+    evaluation = PhotSatFOV().evaluate(
+        target_ra_deg=10.0,
+        target_dec_deg=0.0,
+        pointing_ra_deg=10.0,
+        pointing_dec_deg=0.0,
+    )
+
+    assert evaluation["photsat_band"] == "BOUNDARY"
+    assert evaluation["is_sector_boundary"] is True
+    assert evaluation["boundary_policy"] == "exclude"
+    assert evaluation["in_fov"] is False
+
+
+def test_assign_boundary_policy_keeps_historical_deterministic_assignment():
+    evaluation = PhotSatFOV(boundary_policy="assign").evaluate(
+        target_ra_deg=10.0,
+        target_dec_deg=0.0,
+        pointing_ra_deg=10.0,
+        pointing_dec_deg=0.0,
+    )
+
+    assert evaluation["photsat_band"] == "RED"
+    assert evaluation["is_sector_boundary"] is True
+    assert evaluation["in_fov"] is True
+
+
+def test_boundary_policy_keeps_boundary_in_full_fov_selection():
+    evaluation = PhotSatFOV(boundary_policy="boundary").evaluate(
+        target_ra_deg=10.0,
+        target_dec_deg=0.0,
+        pointing_ra_deg=10.0,
+        pointing_dec_deg=0.0,
+    )
+
+    assert evaluation["photsat_band"] == "BOUNDARY"
+    assert evaluation["is_sector_boundary"] is True
+    assert evaluation["in_fov"] is True
+
+
+def test_boundary_policy_excludes_boundary_from_single_band_selection():
+    evaluation = PhotSatFOV(
+        valid_bands=("WIDE",),
+        boundary_policy="boundary",
+    ).evaluate(
+        target_ra_deg=10.0,
+        target_dec_deg=0.0,
+        pointing_ra_deg=10.0,
+        pointing_dec_deg=0.0,
+    )
+
+    assert evaluation["photsat_band"] == "BOUNDARY"
+    assert evaluation["in_fov"] is False
 
 
 def test_footprint_vertices_are_closed():
@@ -113,3 +168,16 @@ def test_footprint_vertices_are_closed():
 def test_invalid_photsat_band_raises_error():
     with pytest.raises(ValueError, match="Unsupported PhotSat band"):
         PhotSatFOV(valid_bands=("WIDE", "OUT"))
+
+
+def test_invalid_boundary_policy_raises_error():
+    with pytest.raises(ValueError, match="boundary_policy"):
+        PhotSatFOV(boundary_policy="unknown")
+
+
+def test_invalid_geometry_parameters_raise_error():
+    with pytest.raises(ValueError, match="full_width_deg"):
+        PhotSatFOV(full_width_deg=np.nan)
+
+    with pytest.raises(ValueError, match="roll_angle_deg"):
+        PhotSatFOV(roll_angle_deg=np.inf)

@@ -11,6 +11,7 @@ from photsat.coordinates import angular_separation_deg
 
 ArrayLikeFloat = float | np.ndarray
 PHOTSAT_SUPPORTED_BANDS = ("WIDE", "RED")
+PHOTSAT_BOUNDARY_POLICIES = ("assign", "boundary", "exclude")
 
 
 def _maybe_scalar(value: Any) -> Any:
@@ -26,6 +27,18 @@ def _maybe_scalar(value: Any) -> Any:
 def _angular_half_width_to_projected_deg(half_angle_deg: float) -> float:
     """Convert angular half-width to gnomonic projected half-width."""
     return float(np.rad2deg(np.tan(np.deg2rad(half_angle_deg))))
+
+
+def _is_sector_boundary(
+    fov_x_deg: ArrayLikeFloat,
+    fov_y_deg: ArrayLikeFloat,
+) -> bool | np.ndarray:
+    """Return whether a detector offset lies on a WIDE/RED sector boundary."""
+    x = np.asarray(fov_x_deg, dtype=float)
+    y = np.asarray(fov_y_deg, dtype=float)
+    boundary = (x == 0.0) | (y == 0.0)
+
+    return _maybe_scalar(boundary)
 
 
 def _wrap_delta_ra_deg(
@@ -104,29 +117,49 @@ def rotate_offsets_deg(
 
 @dataclass(frozen=True)
 class PhotSatFOV:
-    """Conservative PhotSat 8 deg x 8 deg WIDE/RED FoV model."""
+    """Conservative PhotSat 8 deg x 8 deg WIDE/RED FoV model.
+
+    ``boundary_policy`` controls exact hits on the WIDE/RED quadrant axes:
+
+    - ``"exclude"`` labels them ``BOUNDARY`` and excludes them from selected
+      observations. This is the default conservative science policy.
+    - ``"boundary"`` keeps them in full-FoV selections and labels them
+      ``BOUNDARY``. Downstream band-specific photometry must handle that label.
+    - ``"assign"`` deterministically assigns them to WIDE/RED using the
+      historical right/top convention.
+    """
 
     full_width_deg: float = 8.0
     full_height_deg: float = 8.0
     roll_angle_deg: float = 0.0
     valid_bands: tuple[str, ...] = field(default_factory=lambda: ("WIDE", "RED"))
+    boundary_policy: str = "exclude"
     name: str = "photsat_square"
 
     def __post_init__(self) -> None:
-        if self.full_width_deg <= 0.0:
-            raise ValueError("full_width_deg must be positive.")
-        if self.full_height_deg <= 0.0:
-            raise ValueError("full_height_deg must be positive.")
+        if not np.isfinite(self.full_width_deg) or self.full_width_deg <= 0.0:
+            raise ValueError("full_width_deg must be finite and positive.")
+        if not np.isfinite(self.full_height_deg) or self.full_height_deg <= 0.0:
+            raise ValueError("full_height_deg must be finite and positive.")
+        if not np.isfinite(self.roll_angle_deg):
+            raise ValueError("roll_angle_deg must be finite.")
 
         normalized_bands = tuple(str(band).strip().upper() for band in self.valid_bands)
         invalid_bands = set(normalized_bands) - set(PHOTSAT_SUPPORTED_BANDS)
+        boundary_policy = str(self.boundary_policy).strip().lower()
 
         if invalid_bands:
             raise ValueError(f"Unsupported PhotSat band(s): {sorted(invalid_bands)}")
         if not normalized_bands:
             raise ValueError("valid_bands must contain at least one band.")
+        if boundary_policy not in PHOTSAT_BOUNDARY_POLICIES:
+            raise ValueError(
+                "boundary_policy must be one of "
+                f"{', '.join(repr(item) for item in PHOTSAT_BOUNDARY_POLICIES)}."
+            )
 
         object.__setattr__(self, "valid_bands", normalized_bands)
+        object.__setattr__(self, "boundary_policy", boundary_policy)
 
     @property
     def half_width_deg(self) -> float:
@@ -218,10 +251,22 @@ class PhotSatFOV:
             fov_x_deg=fov_x_deg,
             fov_y_deg=fov_y_deg,
         )
+        sector_boundary = np.asarray(
+            _is_sector_boundary(fov_x_deg=fov_x_deg, fov_y_deg=fov_y_deg),
+            dtype=bool,
+        )
         band_array = np.asarray(band, dtype=object)
         selected_band = np.isin(band_array, self.valid_bands)
+
+        include_boundary = (
+            (self.boundary_policy == "boundary")
+            & sector_boundary
+            & (set(self.valid_bands) == set(PHOTSAT_SUPPORTED_BANDS))
+        )
         in_fov = in_square & selected_band
+        in_fov = in_fov | (in_square & include_boundary)
         photsat_band = np.where(in_square, band_array, "OUT")
+        is_sector_boundary = in_square & sector_boundary
 
         return {
             "in_fov": _maybe_scalar(in_fov),
@@ -231,6 +276,8 @@ class PhotSatFOV:
             "fov_y_deg": fov_y_deg,
             "angular_separation_deg": angular_separation,
             "photsat_band": _maybe_scalar(photsat_band),
+            "is_sector_boundary": _maybe_scalar(is_sector_boundary),
+            "boundary_policy": self.boundary_policy,
             "fov_model_name": self.name,
         }
 
@@ -243,15 +290,21 @@ class PhotSatFOV:
 
         Top-left and bottom-right are WIDE. Top-right and bottom-left are RED.
         With zero roll, top means positive detector y and right means positive
-        detector x. Points exactly on quadrant boundaries follow this deterministic
-        convention: x >= 0 belongs to the right half and y >= 0 belongs to the
-        top half.
+        detector x. Exact quadrant-boundary handling is controlled by
+        ``boundary_policy``.
         """
         x = np.asarray(fov_x_deg, dtype=float)
         y = np.asarray(fov_y_deg, dtype=float)
 
         is_wide = ((x < 0.0) & (y >= 0.0)) | ((x >= 0.0) & (y < 0.0))
         band = np.where(is_wide, "WIDE", "RED")
+        boundary = np.asarray(
+            _is_sector_boundary(fov_x_deg=fov_x_deg, fov_y_deg=fov_y_deg),
+            dtype=bool,
+        )
+
+        if self.boundary_policy in {"boundary", "exclude"}:
+            band = np.where(boundary, "BOUNDARY", band)
 
         return _maybe_scalar(band)
 
@@ -313,11 +366,13 @@ def is_within_photsat_fov(
     pointing_dec_deg: float | np.ndarray,
     roll_angle_deg: float = 0.0,
     valid_bands: tuple[str, ...] = ("WIDE", "RED"),
+    boundary_policy: str = "exclude",
 ) -> bool | np.ndarray:
     """Return whether a target lies in the PhotSat square FoV."""
     model = PhotSatFOV(
         roll_angle_deg=roll_angle_deg,
         valid_bands=valid_bands,
+        boundary_policy=boundary_policy,
     )
     return model.contains(
         target_ra_deg=target_ra_deg,
