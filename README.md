@@ -41,3 +41,19 @@ diagnostic comparisons.
 The main environment is called `photsat`.
 
 It is based on Python 3.11 and uses packages such as numpy, scipy, pandas, astropy, matplotlib, jupyterlab, and batman-package.
+
+### Module 8 — BLS recovery
+
+Module 8 runs Box Least Squares recovery on the Module 7 synthetic noisy PhotSat light curve. It reports the best BLS period, duration, transit time, depth, power, an SDE-like normalized power, and whether the injected period is recovered within a specified tolerance.
+
+Canonical notebook:
+
+- `notebooks/05_bls_recovery_single_target.ipynb`
+
+Main outputs:
+
+- `outputs/tables/module8_bls_periodogram_single_target.csv`
+- `outputs/tables/module8_bls_recovery_summary.csv`
+- `outputs/tables/module8_bls_top_candidates.csv`
+- `outputs/tables/module8_light_curve_with_bls_model.csv`
+- `outputs/figures/module8/`
