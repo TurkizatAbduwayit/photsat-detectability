@@ -13,7 +13,7 @@ def _write_text_to_zip(zip_path: Path, member_name: str, text: str) -> None:
     with zipfile.ZipFile(zip_path, mode="w") as archive:
         archive.writestr(member_name, text)
 
-
+"""It can filter CSV correctly."""
 def test_list_zip_files_filters_by_suffix(tmp_path):
     zip_path = tmp_path / "example.zip"
 
@@ -26,7 +26,9 @@ def test_list_zip_files_filters_by_suffix(tmp_path):
 
     assert files == ["folder/a.csv", "folder/c.csv"]
 
-
+"""This indicates that `read_pointing_zip` did indeed 
+sort by timestamp, ensuring that data of the same 
+format was ultimately obtained."""
 def test_read_pointing_zip_reads_and_normalizes_monthly_files(tmp_path):
     zip_path = tmp_path / "pointing.zip"
 
@@ -58,7 +60,9 @@ def test_read_pointing_zip_reads_and_normalizes_monthly_files(tmp_path):
     assert pointing.loc[0, "month"] == 1
     assert pointing.loc[0, "source_file"] == "2028/202801.csv"
 
-
+"""This test creates a bad CSV file that is missing 
+Dec_deg, and then expects an error when the column 
+is missing."""
 def test_read_pointing_zip_rejects_missing_columns(tmp_path):
     zip_path = tmp_path / "bad_pointing.zip"
 
@@ -71,7 +75,8 @@ def test_read_pointing_zip_rejects_missing_columns(tmp_path):
     with pytest.raises(ValueError, match="Missing required columns"):
         read_pointing_zip(zip_path)
 
-
+"""no 360 deg RA values should be accepted, 
+as they are out of the valid range."""
 def test_read_pointing_zip_rejects_invalid_ra(tmp_path):
     zip_path = tmp_path / "bad_ra.zip"
 
@@ -84,7 +89,7 @@ def test_read_pointing_zip_rejects_invalid_ra(tmp_path):
     with pytest.raises(ValueError, match="RA values"):
         read_pointing_zip(zip_path)
 
-
+"""check"""
 def test_summarize_pointing(tmp_path):
     zip_path = tmp_path / "pointing.zip"
 

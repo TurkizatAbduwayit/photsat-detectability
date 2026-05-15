@@ -1,4 +1,9 @@
-﻿"""Input/output utilities for PhotSat auxiliary data."""
+﻿"""Utilities for reading PhotSat pointing data.
+
+This module reads the yearly pointing ZIP file and converts the monthly
+CSV files into one normalized dataframe. The output is used by the FoV
+and observation-window modules.
+"""
 
 from __future__ import annotations
 
@@ -20,7 +25,7 @@ POINTING_OUTPUT_COLUMNS = (
 
 _POINTING_FILENAME_RE = re.compile(r"(?P<year>\d{4})(?P<month>\d{2})\.csv$")
 
-
+"""List the filenames in the zip file, which can be filtered by suffix."""
 def list_zip_files(zip_path: str | Path, suffix: str | None = None) -> list[str]:
     """Return sorted file names contained in a ZIP archive.
 

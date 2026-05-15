@@ -13,6 +13,11 @@ ArrayLikeFloat = float | np.ndarray
 PHOTSAT_SUPPORTED_BANDS = ("WIDE", "RED")
 PHOTSAT_BOUNDARY_POLICIES = ("assign", "boundary", "exclude")
 
+""""If the target star happens to fall on the WIDE/RED sector boundary, 
+how do we handle it? Assign means to forcibly assign it to WIDE/RED, 
+boundary means to mark it as falling on the boundary but still use the data, 
+and exclude means to not use the point on the boundary for 
+main scientific calculations."""
 
 def _maybe_scalar(value: Any) -> Any:
     """Return a Python scalar for zero-dimensional arrays."""

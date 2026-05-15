@@ -1,9 +1,7 @@
 ﻿"""Observation-window utilities for PhotSat pointing data."""
 
 from __future__ import annotations
-
 import pandas as pd
-
 from photsat.fov import PhotSatFOV
 
 POINTING_REQUIRED_COLUMNS = ("timestamp", "ra_deg", "dec_deg")
