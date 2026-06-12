@@ -1,0 +1,48 @@
+{
+  "ALLOWED_ALIAS_FACTORS": [
+    1.0
+  ],
+  "BLS_DURATION_GRID_DAYS": [
+    0.125,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "BLS_METHOD": "fast",
+  "BLS_N_PERIODS": 700,
+  "BLS_OBJECTIVE": "snr",
+  "BLS_OVERSAMPLE": 10,
+  "BLS_PERIOD_MAX_DAYS": 90.0,
+  "BLS_PERIOD_MIN_DAYS": 1.0,
+  "COLOR_BINS": [
+    "solar"
+  ],
+  "EPOCH_DAYS_VALUES": [
+    0.0,
+    6.0,
+    12.0,
+    18.0,
+    24.0
+  ],
+  "EXPERIMENT_NAME": "g_magnitude_only_sweep",
+  "FIDUCIAL_DEPTH_FLUX": 0.1,
+  "FIDUCIAL_DURATION_DAYS": 0.5,
+  "FIDUCIAL_PERIOD_DAYS": 30.0,
+  "GAIA_G_MAG_VALUES": [
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0
+  ],
+  "N_EPOCH_SAMPLES": 5,
+  "PERIOD_TOLERANCE_FRACTION": 0.02,
+  "RANDOM_SEEDS": [
+    1,
+    2
+  ]
+}

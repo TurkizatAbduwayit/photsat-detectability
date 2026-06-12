@@ -1,269 +1,138 @@
 # PhotSat Detectability
 
-## Aim
+## Project Overview
 
-This project estimates when PhotSat observes a target and whether a periodic transit or eclipse signal can be recovered. The current code uses the 2028 pointing files, a simplified `PhotSatFOV` detector model, WIDE/RED noise, synthetic box-shaped events, BLS, and a small sky-position sample.
+This project estimates PhotSat's ability to catch and recover transit-like or eclipse-like events. The current implementation uses the 2028 pointing schedule, a simplified PhotSat field-of-view model, WIDE/RED photometric performance, synthetic light curves, Box Least Squares (BLS) recovery tests, and NASA Exoplanet Archive target parameters.
 
-The notebooks now include a 73-position sky sample, a limited injection-recovery run on selected representative positions, and first-pass null BLS thresholds. They do not yet use real catalogues or all-sky injection recovery.
+The results are diagnostics, not confirmed detections. The FoV model is simplified, the light curves are simulated, and the NASA-target part uses catalogue parameters to simulate PhotSat light curves rather than real PhotSat observed fluxes.
 
-## Data
+## Current Status
 
-- `data/raw/pointing/2028.zip`: 12 monthly pointing CSV files.
-- Pointing rows are expected to provide `Timestamp`, `RA_deg`, and `Dec_deg`.
-- `PhotSat_project.pdf`: project context, 2028 pointing files, target observability, light-curve simulations, BLS as the first detection/recovery method, and the 50-observation onboard coadd.
-- `Photsat_performances.pdf`: photometric error relation and WIDE/RED/UV coefficients from Table 6.
-- `photsat_sequence.pdf`: simplified detector layout and the square PhotSat FoV model used here.
+Modules 1-17 are implemented. The project has moved beyond the old Modules 1-12 baseline:
 
-## Workflow
+- Modules 1-12 build the baseline synthetic detectability workflow.
+- Supplemental experiments test Monte Carlo event-duration effects, bright/deep/duration recovery, null thresholds for that sweep, and Gaia-G-only recovery.
+- Modules 13-17 add a real-target diagnostic pipeline based on NASA Exoplanet Archive tables.
 
-```text
-2028 pointing files
-  -> target observation windows
-  -> event sampling
-  -> WIDE/RED noise
-  -> synthetic light curve
-  -> BLS recovery
-  -> injection-recovery grid
-  -> sky-position sampling
-  -> representative-position injection recovery
-  -> null BLS thresholds
-```
+The project is ready for final presentation and report preparation after documentation cleanup. The recommended next step is not a new science module unless the supervisor asks for one.
 
-## Main assumptions
+## What The Pipeline Does
 
-- `PhotSatFOV` is an ideal 8 deg x 8 deg square.
-- Detector sectors use a 2 x 2 WIDE/RED checkerboard:
-  - top-left: WIDE
-  - top-right: RED
-  - bottom-left: RED
-  - bottom-right: WIDE
-- `roll_angle_deg=0.0` because the 2028 pointing files do not include roll angle.
-- Sector-boundary observations are excluded from the science window.
-- The science light-curve workflow uses WIDE and RED only.
-- Modules 7, 8, and 9 should not silently accept `BOUNDARY` or `OUT` rows.
-- Photometric noise follows `log sigma = a + b * magnitude`, with exposure-time and number-of-observations scaling.
-- The default noise setup uses the 50-observation coadd.
-- Events are box-shaped.
-- BLS is the current recovery method.
+The current pipeline:
 
-## Repository layout
+- Reads 2028 monthly pointing files.
+- Computes target observation windows using a simplified `PhotSatFOV` model.
+- Assigns WIDE/RED band labels.
+- Estimates event catch probability.
+- Applies WIDE/RED photometric noise.
+- Injects box-shaped transit/eclipse-like events.
+- Runs BLS period recovery.
+- Runs injection-recovery grids.
+- Samples representative sky positions.
+- Estimates null BLS thresholds.
+- Builds NASA Exoplanet Archive target tables.
+- Screens NASA targets by expected S/N.
+- Runs limited BLS recovery for top-priority NASA targets.
+- Applies target-specific null thresholds.
 
-- `data/raw/pointing/`: PhotSat pointing data, including `2028.zip`.
-- `notebooks/`: notebooks 01-09 for the current analysis.
-- `src/photsat/`: reusable code.
-- `tests/`: unit tests for the `src/photsat` modules.
-- `outputs/tables/`: generated tables from Modules 4-9.
-- `outputs/figures/`: generated figures from Modules 4-9.
-- `paper/`: notes and manuscript outline.
+## Module Summary
 
-Source modules:
+| Module | Purpose | Main code/notebook | Main outputs | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Coordinate geometry | `src/photsat/coordinates.py` | helper functions and tests | implemented |
+| 2 | 2028 pointing I/O | `src/photsat/io.py` | pointing-table readers | implemented |
+| 3 | PhotSat FoV and windows | `src/photsat/fov.py`, `src/photsat/window.py` | target window helpers | implemented |
+| 4 | Single-target observation window | `notebooks/01_observation_window_single_target.ipynb` | `outputs/tables/module4_*`, `outputs/figures/module4/` | implemented |
+| 5 | Periodic event catch probability | `notebooks/02_periodic_event_catch_probability_single_target.ipynb` | `outputs/tables/module5_*`, `outputs/figures/module5/` | implemented |
+| 6 | WIDE/RED noise model | `notebooks/03_photsat_noise_model.ipynb` | `outputs/tables/module6_*`, `outputs/figures/module6/` | implemented |
+| 7 | Synthetic light-curve injection | `src/photsat/lightcurve.py`, `notebooks/04_synthetic_light_curve_injection_single_target.ipynb` | `outputs/tables/module7_*`, `outputs/figures/module7/` | implemented |
+| 8 | Single-target BLS recovery | `src/photsat/recovery.py`, `notebooks/05_bls_recovery_single_target.ipynb` | `outputs/tables/module8_*`, `outputs/figures/module8/` | implemented |
+| 9 | Controlled injection-recovery grid | `src/photsat/injection_recovery.py`, `notebooks/06_injection_recovery_grid_single_target.ipynb` | `outputs/tables/module9_*`, `outputs/figures/module9/` | implemented |
+| 10 | Sky-position sampling | `src/photsat/sky_sampling.py`, `notebooks/07_sky_position_sampling.ipynb` | `outputs/tables/module10_*`, `outputs/figures/module10/` | implemented |
+| 11 | Representative-position recovery | `src/photsat/position_recovery.py`, `notebooks/08_representative_position_injection_recovery.ipynb` | `outputs/tables/module11_*`, `outputs/figures/module11/` | implemented |
+| 12 | Baseline null BLS thresholds | `src/photsat/null_thresholds.py`, `notebooks/09_bls_null_thresholds.ipynb` | `outputs/tables/module12_*`, `outputs/figures/module12/` | implemented |
+| 13 | NASA catalogue schema and canonical targets | `src/photsat/catalogue.py`, `notebooks/11_module13_nasa_catalogue_schema_inspection.ipynb` | `outputs/tables/module13/` | implemented |
+| 14 | NASA-target windows and event sampling | `src/photsat/target_sampling.py`, `notebooks/12_module14_nasa_target_windows_event_sampling.ipynb` | `outputs/tables/module14/`, `outputs/figures/module14/` | implemented |
+| 15 | NASA-target expected S/N screening | `src/photsat/target_snr.py`, `notebooks/13_module15_nasa_target_expected_snr_screening.ipynb` | `outputs/tables/module15/`, `outputs/figures/module15/` | implemented |
+| 16 | Limited NASA priority-target BLS recovery | `src/photsat/target_recovery.py`, `notebooks/14_module16_nasa_priority_target_bls_recovery.ipynb` | `outputs/tables/module16/`, `outputs/figures/module16/` | implemented |
+| 17 | Target-specific NASA null thresholds | `src/photsat/target_null_thresholds.py`, `notebooks/15_module17_nasa_priority_target_null_thresholds.ipynb` | `outputs/tables/module17/`, `outputs/figures/module17/` | implemented |
 
-- `src/photsat/coordinates.py`
-- `src/photsat/io.py`
-- `src/photsat/fov.py`
-- `src/photsat/window.py`
-- `src/photsat/events.py`
-- `src/photsat/noise.py`
-- `src/photsat/lightcurve.py`
-- `src/photsat/recovery.py`
-- `src/photsat/injection_recovery.py`
-- `src/photsat/sky_sampling.py`
-- `src/photsat/position_recovery.py`
-- `src/photsat/null_thresholds.py`
+## Data Used
 
-Test modules include the matching files under `tests/`, including `tests/test_sky_sampling.py`, `tests/test_position_recovery.py`, and `tests/test_null_thresholds.py`.
+- `data/raw/pointing/2028.zip`: 12 monthly PhotSat pointing files.
+- `data/raw/performance/Photsat_performances.pdf`: WIDE/RED/UV performance coefficients used by the noise model.
+- `data/raw/docs/PhotSat_project.pdf`: project context and pointing-data description.
+- `data/external/nasa_exoplanet_archive/`: cached NASA Exoplanet Archive tables used by Module 13.
+- `outputs/`: generated tables, figures, experiment outputs, and reports.
 
-## Notebooks
+## Key Outputs
 
-| Notebook | What it does |
-| --- | --- |
-| `01_observation_window_single_target.ipynb` | Computes the `PhotSatFOV` observation window for one sanity-check target. |
-| `02_periodic_event_catch_probability_single_target.ipynb` | Counts how often periodic events are sampled by that window. |
-| `03_photsat_noise_model.ipynb` | Applies the WIDE/RED PhotSat noise model. |
-| `04_synthetic_light_curve_injection_single_target.ipynb` | Injects a box-shaped event and adds band-aware noise. |
-| `05_bls_recovery_single_target.ipynb` | Runs BLS on the synthetic light curve. |
-| `06_injection_recovery_grid_single_target.ipynb` | Runs the controlled single-target injection-recovery grid. |
-| `07_sky_position_sampling.ipynb` | Samples 73 sky positions and compares observation windows and event catch statistics. |
-| `08_representative_position_injection_recovery.ipynb` | Runs a limited injection-recovery grid on representative sky positions. |
-| `09_bls_null_thresholds.ipynb` | Runs depth-zero null BLS trials and applies empirical thresholds to Module 11 results. |
+Main output folders:
 
-## Setup
+- `outputs/tables/`
+- `outputs/figures/`
+- `outputs/experiments/`
+- `docs/`
+
+Key CSV files:
+
+- `outputs/tables/module10_representative_positions.csv`
+- `outputs/tables/module11_representative_position_recovery_trials.csv`
+- `outputs/tables/module12_null_bls_thresholds.csv`
+- `outputs/tables/module13/module13_nasa_targets_period_1_90d.csv`
+- `outputs/tables/module14/module14_nasa_target_sampling_summary.csv`
+- `outputs/tables/module15/module15_nasa_target_expected_snr_summary.csv`
+- `outputs/tables/module15/module15_nasa_snr_screening_priority_top25.csv`
+- `outputs/tables/module16/module16_nasa_target_recovery_trials.csv`
+- `outputs/tables/module17/module17_nasa_module16_recovery_with_null_flags.csv`
+
+Verified NASA-target table sizes:
+
+- Module 13 canonical NASA targets: 587 rows.
+- Module 13 period 1-90 day subset: 540 rows.
+- Module 14 target sampling summary: 540 rows.
+- Module 15 priority tables: top 25 and top 100 exist.
+- Module 16 priority recovery trials: 125 rows for 25 selected targets.
+- Module 17 null BLS trials: 1250 rows.
+- Module 17 q99-passing primary period-recovery rows: 14.
+
+## Installation / Environment
+
+Create and activate the conda environment:
 
 ```powershell
+conda env create -f environment.yml
 conda activate photsat
-cd E:\research\photsat-detectability
-python -m pip install -e .
+pip install -e .
 ```
 
-If the Jupyter kernel is missing:
-
-```powershell
-python -m ipykernel install --user --name photsat --display-name "Python (photsat)"
-```
-
-## Checks
+Run the tests:
 
 ```powershell
 python -m pytest
-python -m ruff check src tests
-python -m black --check src tests
 ```
 
-## Notebook execution
+BLS-related code and tests require `astropy`. The environment file includes it; a different environment must install it separately.
 
-Example for notebook 01:
+## Reproducibility Notes
 
-```powershell
-jupyter nbconvert `
-  --to notebook `
-  --execute notebooks/01_observation_window_single_target.ipynb `
-  --output-dir results/notebook-checks `
-  --ExecutePreprocessor.timeout=900
-```
+Generated outputs are already stored in `outputs/`. Notebooks should be run selectively and in order when an output needs to be regenerated. Do not re-download NASA data by default; use the cached files under `data/external/nasa_exoplanet_archive/` unless a refresh is part of the task.
 
-Example for notebook 06:
+Do not rerun every heavy notebook by default. Modules 16 and 17 run BLS grids for selected NASA targets and can take longer than the earlier diagnostic notebooks.
 
-```powershell
-jupyter nbconvert `
-  --to notebook `
-  --execute notebooks/06_injection_recovery_grid_single_target.ipynb `
-  --output-dir results/notebook-checks `
-  --ExecutePreprocessor.timeout=1800
-```
+## Scientific Assumptions And Limits
 
-Example for notebook 07:
+- The FoV model is simplified: square FoV, fixed roll assumption, and simplified WIDE/RED detector layout.
+- The light curves are synthetic, based on pointing windows and injected events.
+- BLS period recovery is a diagnostic, not a confirmed detection.
+- Expected S/N is a screening metric, not a detection claim.
+- q95/q99 null thresholds are first-pass empirical thresholds, not final false-alarm probability calibration.
+- NASA target recovery uses catalogue parameters and simulated PhotSat light curves, not real PhotSat observed fluxes.
+- The current project does not claim all-sky completeness.
+- Binary systems are represented through generic deeper/longer box-event simulations; there is not yet a dedicated real eclipsing-binary catalogue pipeline.
+- There is no full 540-target BLS brute-force recovery.
+- There is no full instrument, roll, overlap, or systematics model.
 
-```powershell
-jupyter nbconvert `
-  --to notebook `
-  --execute notebooks/07_sky_position_sampling.ipynb `
-  --output-dir results/notebook-checks `
-  --ExecutePreprocessor.timeout=1800
-```
+## Recommended Next Step
 
-Example for notebook 08:
-
-```powershell
-jupyter nbconvert `
-  --to notebook `
-  --execute notebooks/08_representative_position_injection_recovery.ipynb `
-  --output-dir results/notebook-checks `
-  --ExecutePreprocessor.timeout=2400
-```
-
-Example for notebook 09:
-
-```powershell
-jupyter nbconvert `
-  --to notebook `
-  --execute notebooks/09_bls_null_thresholds.ipynb `
-  --output-dir results/notebook-checks `
-  --ExecutePreprocessor.timeout=3000
-```
-
-## Outputs
-
-- Module 4: observation-window tables and figures in `outputs/tables/` and `outputs/figures/module4/`.
-- Module 5: event-sampling tables and figures in `outputs/tables/` and `outputs/figures/module5/`.
-- Module 6: noise-model tables and figures in `outputs/tables/` and `outputs/figures/module6/`.
-- Module 7: synthetic-light-curve tables and figures in `outputs/tables/` and `outputs/figures/module7/`.
-- Module 8: BLS recovery tables and figures in `outputs/tables/` and `outputs/figures/module8/`.
-- Module 9: injection-recovery tables and figures in `outputs/tables/` and `outputs/figures/module9/`.
-- Module 10: sky-position sampling tables and figures in `outputs/tables/` and `outputs/figures/module10/`.
-- Module 11: representative-position recovery tables and figures in `outputs/tables/` and `outputs/figures/module11/`.
-- Module 12: null BLS threshold tables and figures in `outputs/tables/` and `outputs/figures/module12/`.
-
-Module 9 tables:
-
-- `outputs/tables/module9_single_target_injection_recovery_trials.csv`
-- `outputs/tables/module9_single_target_recovery_summary_grid.csv`
-- `outputs/tables/module9_single_target_depth50_thresholds.csv`
-- `outputs/tables/module9_single_target_depth90_thresholds.csv`
-
-Module 9 figures:
-
-- `outputs/figures/module9/recovery_fraction_depth_period.png`
-- `outputs/figures/module9/recovery_fraction_depth_magnitude.png`
-- `outputs/figures/module9/expected_snr_depth_period.png`
-- `outputs/figures/module9/recovery_fraction_vs_expected_snr.png`
-
-Module 10 tables:
-
-- `outputs/tables/module10_sky_position_grid.csv`
-- `outputs/tables/module10_sky_position_window_summary.csv`
-- `outputs/tables/module10_sky_position_event_sampling_epoch_grid.csv`
-- `outputs/tables/module10_sky_position_event_sampling_summary.csv`
-- `outputs/tables/module10_representative_positions.csv`
-
-Module 10 figures:
-
-- `outputs/figures/module10/sky_position_n_observations.png`
-- `outputs/figures/module10/sky_position_wide_fraction.png`
-- `outputs/figures/module10/sky_position_max_gap_days.png`
-- `outputs/figures/module10/sky_position_event_catch_p30d_d6h.png`
-- `outputs/figures/module10/representative_positions.png`
-- `outputs/figures/module10/representative_position_windows.png`
-
-Module 11 tables:
-
-- `outputs/tables/module11_representative_position_window_summary_used.csv`
-- `outputs/tables/module11_representative_position_trial_grid.csv`
-- `outputs/tables/module11_representative_position_recovery_trials.csv`
-- `outputs/tables/module11_representative_position_recovery_summary.csv`
-- `outputs/tables/module11_representative_position_level_summary.csv`
-- `outputs/tables/module11_representative_position_depth50_thresholds.csv`
-- `outputs/tables/module11_representative_position_depth90_thresholds.csv`
-
-Module 11 figures:
-
-- `outputs/figures/module11/overall_recovery_fraction_by_position.png`
-- `outputs/figures/module11/recovery_fraction_position_period.png`
-- `outputs/figures/module11/recovery_fraction_position_depth.png`
-- `outputs/figures/module11/recovery_fraction_vs_expected_snr_by_position.png`
-- `outputs/figures/module11/coverage_vs_recovery_fraction.png`
-- `outputs/figures/module11/max_gap_vs_recovery_fraction.png`
-
-Module 12 tables:
-
-- `outputs/tables/module12_representative_position_window_summary_used.csv`
-- `outputs/tables/module12_null_trial_grid.csv`
-- `outputs/tables/module12_null_bls_trials.csv`
-- `outputs/tables/module12_null_bls_thresholds.csv`
-- `outputs/tables/module12_representative_position_recovery_with_null_flags.csv`
-- `outputs/tables/module12_detection_summary_with_null_thresholds.csv`
-- `outputs/tables/module12_position_level_detection_summary.csv`
-- `outputs/tables/module12_depth50_thresholds_with_null_detection.csv`
-- `outputs/tables/module12_depth90_thresholds_with_null_detection.csv`
-
-Module 12 figures:
-
-- `outputs/figures/module12/null_best_power_sde_distribution.png`
-- `outputs/figures/module12/null_best_depth_snr_distribution.png`
-- `outputs/figures/module12/null_sde_q99_by_position.png`
-- `outputs/figures/module12/recovery_sde_vs_null_threshold.png`
-- `outputs/figures/module12/detection_fraction_position_period_with_null_threshold.png`
-- `outputs/figures/module12/detection_fraction_position_depth_with_null_threshold.png`
-- `outputs/figures/module12/period_recovery_vs_null_threshold_detection.png`
-
-## Scope
-
-Included now:
-
-- one-target observation windows
-- WIDE/RED noise
-- box-event injection
-- BLS recovery
-- controlled injection-recovery grid for one target and one observation window
-- sky-position sampling with 72 grid positions plus `sanity_row0`
-- representative-position injection recovery
-- empirical null BLS thresholds
-- null-threshold detection flags applied to representative-position injection recovery
-
-Not included yet:
-
-- real catalogue ingestion
-- all-sky brute-force recovery
-- final high-precision false-alarm calibration
-- realistic transit model with limb darkening
-- exposure-overlap model
-- roll-angle update
+Prepare the final presentation and report using the existing Modules 1-17 outputs. Add a new science module only if the supervisor asks for one.

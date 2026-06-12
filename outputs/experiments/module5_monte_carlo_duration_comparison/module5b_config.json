@@ -1,0 +1,24 @@
+{
+  "CATCH_THRESHOLDS": [
+    1,
+    3,
+    5
+  ],
+  "DURATION_DAYS_VALUES": [
+    0.041666666666666664,
+    0.25,
+    0.5
+  ],
+  "DURATION_HOURS_VALUES": [
+    1.0,
+    6.0,
+    12.0
+  ],
+  "EXPERIMENT_NAME": "module5_monte_carlo_duration_comparison",
+  "N_PERIODS": 180,
+  "N_RANDOM_PHASES": 2000,
+  "PERIOD_MAX_DAYS": 180.0,
+  "PERIOD_MIN_DAYS": 1.0,
+  "RANDOM_SEED": 12345,
+  "TIME_ZERO": "2028-01-01 00:00:00"
+}
