@@ -1,0 +1,2 @@
+experiment_name,n_positions,n_g_values,fixed_period_days,fixed_depth_flux,fixed_duration_days,n_epoch_samples,n_random_seeds,n_trials,n_ok_trials,n_period_recovered,overall_period_recovery_fraction
+g_magnitude_only_sweep,5,9,30.0,0.1,0.5,5,2,450,450,180,0.4

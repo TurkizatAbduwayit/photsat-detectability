@@ -1,0 +1,5 @@
+issue,description,affected_rows
+missing_epoch_raw_value,Rows with missing catalogue epoch_raw_value cannot use epoch-projected sampling.,16
+non_jd_like_epoch,"Rows with finite epoch_raw_value <= 2,000,000 are not treated as JD-like day counts.",0
+epoch_projection_first_pass,Catalogue transit midpoint is treated as a JD-like day count and reduced modulo period relative to 2028-01-01.,540
+no_ephemeris_uncertainty_propagation,Detailed ephemeris uncertainty and time-system propagation are deferred to later modules.,540

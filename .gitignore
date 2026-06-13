@@ -35,6 +35,8 @@ dist/
 
 # Results that can be regenerated
 results/logs/
+outputs/reports/
+paper/
 
 # OS / editor
 .DS_Store

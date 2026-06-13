@@ -1,0 +1,6 @@
+random_seed,n_trials,n_primary_period_recovered,n_primary_recovery_passes_q99_null,primary_recovery_fraction,primary_q99_null_fraction
+1,25,6,2,0.24,0.08
+2,25,7,3,0.28,0.12
+3,25,5,2,0.2,0.08
+4,25,7,3,0.28,0.12
+5,25,5,4,0.2,0.16

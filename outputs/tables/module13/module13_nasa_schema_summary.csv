@@ -1,0 +1,5 @@
+table_name,n_columns,preferred_columns_found,required_mapping_columns_found,required_mapping_columns_missing
+TD,128,pl_name|ra|dec|sy_gaiamag|pl_orbper|pl_tranmid|pl_trandep|pl_trandur|default_flag|ttv_flag|pl_rade|st_rad|st_teff|sy_vmag|sy_kmag|sy_tmag,dec|pl_orbper|pl_trandep|pl_trandur|ra|sy_gaiamag,
+TD,128,pl_name|ra|dec|sy_gaiamag|pl_orbper|pl_tranmid|pl_trandep|pl_trandur|default_flag|ttv_flag|pl_rade|st_rad|st_teff|sy_vmag|sy_kmag|sy_tmag,dec|pl_orbper|pl_trandep|pl_trandur|ra|sy_gaiamag,
+pscomppars,381,pl_name|hostname|ra|dec|sy_gaiamag|pl_orbper|pl_tranmid|pl_trandep|pl_trandur|tran_flag|discoverymethod|pl_controv_flag|ttv_flag|pl_rade|st_rad|st_teff|sy_vmag|sy_kmag|sy_tmag,dec|pl_orbper|pl_trandep|pl_trandur|ra|sy_gaiamag,
+ps,355,pl_name|hostname|ra|dec|sy_gaiamag|pl_orbper|pl_tranmid|pl_trandep|pl_trandur|tran_flag|discoverymethod|default_flag|soltype|pl_controv_flag|ttv_flag|pl_rade|st_rad|st_teff|sy_vmag|sy_kmag|sy_tmag,dec|pl_orbper|pl_trandep|pl_trandur|ra|sy_gaiamag,

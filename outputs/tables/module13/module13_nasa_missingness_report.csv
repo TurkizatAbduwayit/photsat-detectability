@@ -1,0 +1,17 @@
+column,n_rows,n_missing,missing_fraction,n_non_missing
+pl_name,587,0,0.0,587
+ra,587,0,0.0,587
+dec,587,0,0.0,587
+sy_gaiamag,587,0,0.0,587
+pl_orbper,587,0,0.0,587
+pl_tranmid,587,17,0.028960817717206135,570
+pl_trandep,587,0,0.0,587
+pl_trandur,587,0,0.0,587
+default_flag,587,0,0.0,587
+ttv_flag,587,0,0.0,587
+pl_rade,587,1,0.0017035775127768314,586
+st_rad,587,3,0.005110732538330494,584
+st_teff,587,10,0.017035775127768313,577
+sy_vmag,587,0,0.0,587
+sy_kmag,587,0,0.0,587
+sy_tmag,587,0,0.0,587

@@ -1,0 +1,129 @@
+table_name,column_name,datatype,arraysize,xtype,size,description,utype,unit,ucd,indexed,principal,std,column_index,format
+TD,pl_name,char,1,,,Planet Name,,,,0,1,0,1,30s
+TD,default_flag,int,1,,,Default Parameter Set,,,,0,1,0,2,13d
+TD,pl_refname,char,1,,,Planetary Parameter Reference,,,,0,1,0,3,200s
+TD,st_refname,char,1,,,Stellar Parameter Reference,,,,0,1,0,4,200s
+TD,sy_refname,char,1,,,System Parameter Reference,,,,0,1,0,5,200s
+TD,ra,double,1,,,RA [decimal],,deg,pos.eq.ra;meta.main,0,1,0,6,14.7f
+TD,rastr,char,1,,,RA [sexagesimal],,hhmmss,,0,1,0,7,200s
+TD,dec,double,1,,,Dec [decimal],,deg,pos.eq.dec;meta.main,0,1,0,8,14.7f
+TD,decstr,char,1,,,Dec [sexagesimal],,ddmmss,,0,1,0,9,200s
+TD,glon,double,1,,,Galactic Longitude [deg],,deg,,0,0,0,10,14.5f
+TD,glat,double,1,,,Galactic Latitude [deg],,deg,,0,0,0,11,14.5f
+TD,elon,double,1,,,Ecliptic Longitude [deg],,deg,,0,0,0,12,14.5f
+TD,elat,double,1,,,Ecliptic Latitude [deg],,deg,,0,0,0,13,14.5f
+TD,pl_orbper,double,1,,,Orbital Period [day],,day,,0,1,0,14,23.11f
+TD,pl_orbpererr1,double,1,,,Orbital Period Upper Unc. [day],,day,,0,1,0,15,23.11f
+TD,pl_orbpererr2,double,1,,,Orbital Period Lower Unc. [day],,day,,0,1,0,16,23.11f
+TD,pl_orbperlim,int,1,,,Orbital Period Limit Flag,,,,0,1,0,17,13d
+TD,pl_orbincl,double,1,,,Inclination [deg],,deg,,0,0,0,18,8.5f
+TD,pl_orbinclerr1,double,1,,,Inclination Upper Unc. [deg],,deg,,0,0,0,19,8.5f
+TD,pl_orbinclerr2,double,1,,,Inclination Lower Unc. [deg],,deg,,0,0,0,20,8.5f
+TD,pl_orbincllim,int,1,,,Inclination Limit Flag,,,,0,0,0,21,14d
+TD,pl_orbeccen,double,1,,,Eccentricity,,,,0,1,0,22,8.6f
+TD,pl_orbeccenerr1,double,1,,,Eccentricity Upper Unc.,,,,0,1,0,23,8.6f
+TD,pl_orbeccenerr2,double,1,,,Eccentricity Lower Unc.,,,,0,1,0,24,8.6f
+TD,pl_orbeccenlim,int,1,,,Eccentricity Limit Flag,,,,0,1,0,25,15d
+TD,pl_trandep,double,1,,,Transit Depth [%],,%,,0,0,0,26,14.8f
+TD,pl_trandeperr1,double,1,,,Transit Depth Upper Unc. [%],,%,,0,0,0,27,14.8f
+TD,pl_trandeperr2,double,1,,,Transit Depth Lower Unc. [%],,%,,0,0,0,28,14.8f
+TD,pl_trandeplim,int,1,,,Transit Depth Limit Flag,,,,0,0,0,29,14d
+TD,pl_tranmid,double,1,,,Transit Midpoint [day],,day,,0,0,0,30,16.8f
+TD,pl_tranmiderr1,double,1,,,Transit Midpoint Upper Unc. [day],,day,,0,0,0,31,16.8f
+TD,pl_tranmiderr2,double,1,,,Transit Midpoint Lower Unc. [day],,day,,0,0,0,32,16.8f
+TD,pl_tranmidlim,int,1,,,Transit Midpoint Limit Flag,,,,0,0,0,33,14d
+TD,pl_trandur,double,1,,,Transit Duration [hour],,hour,,0,0,0,34,10.7f
+TD,pl_trandurerr1,double,1,,,Transit Duration Upper Unc. [hour],,hour,,0,0,0,35,10.7f
+TD,pl_trandurerr2,double,1,,,Transit Duration Lower Unc. [hour],,hour,,0,0,0,36,10.7f
+TD,pl_trandurlim,int,1,,,Transit Duration Limit Flag,,,,0,0,0,37,15d
+TD,pl_radj,double,1,,,Planet Radius [Jupiter Radius],,Rjupiter,,0,1,0,38,14.8f
+TD,pl_radjerr1,double,1,,,Planet Radius Upper Unc. [Jupiter Radius],,Rjupiter,,0,1,0,39,14.8f
+TD,pl_radjerr2,double,1,,,Planet Radius Lower Unc. [Jupiter Radius],,Rjupiter,,0,1,0,40,14.8f
+TD,pl_radjlim,int,1,,,Planet Radius Limit Flag,,,,0,1,0,41,11d
+TD,pl_rade,double,1,,,Planet Radius [Earth Radius],,Rearth,,0,1,0,42,14.8f
+TD,pl_radeerr1,double,1,,,Planet Radius Upper Unc. [Earth Radius],,Rearth,,0,1,0,43,14.8f
+TD,pl_radeerr2,double,1,,,Planet Radius Lower Unc. [Earth Radius],,Rearth,,0,1,0,44,14.8f
+TD,pl_radelim,int,1,,,Planet Radius Limit Flag,,,,0,1,0,45,11d
+TD,pl_ratror,double,1,,,Ratio of Planet to Stellar Radius,,,,0,0,0,46,10.8f
+TD,pl_ratrorerr1,double,1,,,Ratio of Planet to Stellar Radius Upper Unc.,,,,0,0,0,47,10.8f
+TD,pl_ratrorerr2,double,1,,,Ratio of Planet to Stellar Radius Lower Unc.,,,,0,0,0,48,10.8f
+TD,pl_ratrorlim,int,1,,,Ratio of Planet to Stellar Radius Limit Flag,,,,0,0,0,49,13d
+TD,pl_ratdor,double,1,,,Ratio of Semi-Major Axis to Stellar Radius,,,,0,0,0,50,11.6f
+TD,sy_icmag,double,1,,,I (Cousins) Magnitude,,mag,,0,0,0,51,8.3f
+TD,sy_icmagerr1,double,1,,,I (Cousins) Magnitude Upper Unc,,mag,,0,0,0,52,8.3f
+TD,sy_icmagerr2,double,1,,,I (Cousins) Magnitude Lower Unc,,mag,,0,0,0,53,8.3f
+TD,rowupdate,char,1,,,Date of Last Update,,,,0,1,0,54,20s
+TD,pl_pubdate,char,1,,,Planetary Parameter Reference Publication Date,,,,0,1,0,55,20s
+TD,releasedate,char,1,,,Release Date,,,,0,1,0,56,20s
+TD,pl_ratdorerr1,double,1,,,Ratio of Semi-Major Axis to Stellar Radius Upper Unc.,,,,0,0,0,57,11.6f
+TD,pl_ratdorerr2,double,1,,,Ratio of Semi-Major Axis to Stellar Radius Lower Unc.,,,,0,0,0,58,11.6f
+TD,pl_ratdorlim,int,1,,,Ratio of Semi-Major Axis to Stellar Radius Limit Flag,,,,0,0,0,59,13d
+TD,pl_imppar,double,1,,,Impact Parameter,,,,0,0,0,60,12.6f
+TD,pl_impparerr1,double,1,,,Impact Parameter Upper Unc.,,,,0,0,0,61,12.6f
+TD,pl_impparerr2,double,1,,,Impact Parameter Lower Unc.,,,,0,0,0,62,12.6f
+TD,pl_impparlim,int,1,,,Impact Parameter Limit Flag,,,,0,0,0,63,13d
+TD,st_teff,double,1,,,Stellar Effective Temperature [K],,K,,0,1,0,64,8.2f
+TD,st_tefferr1,double,1,,,Stellar Effective Temperature Upper Unc. [K],,K,,0,1,0,65,8.2f
+TD,st_tefferr2,double,1,,,Stellar Effective Temperature Lower Unc. [K],,K,,0,1,0,66,8.2f
+TD,st_tefflim,int,1,,,Stellar Effective Temperature Limit Flag,,,,0,1,0,67,11d
+TD,st_logg,double,1,,,Stellar Surface Gravity [log(cm/s**2)],,log(cm/s**2),,0,1,0,68,10.6f
+TD,st_loggerr1,double,1,,,Stellar Surface Gravity Upper Unc. [log(cm/s**2)],,log(cm/s**2),,0,1,0,69,10.6f
+TD,st_loggerr2,double,1,,,Stellar Surface Gravity Lower Unc. [log(cm/s**2)],,log(cm/s**2),,0,1,0,70,10.6f
+TD,st_logglim,int,1,,,Stellar Surface Gravity Limit Flag,,,,0,1,0,71,11d
+TD,st_rad,double,1,,,Stellar Radius [Solar Radius],,Rsun,,0,1,0,72,10.6f
+TD,st_raderr1,double,1,,,Stellar Radius Upper Unc. [Solar Radius],,Rsun,,0,1,0,73,10.6f
+TD,st_raderr2,double,1,,,Stellar Radius Lower Unc. [Solar Radius],,Rsun,,0,1,0,74,10.6f
+TD,st_radlim,int,1,,,Stellar Radius Limit Flag,,,,0,1,0,75,10d
+TD,ttv_flag,int,1,,,Data show Transit Timing Variations,,,,0,1,0,76,9d
+TD,sy_bmag,double,1,,,B (Johnson) Magnitude,,mag,,0,0,0,77,14.7f
+TD,sy_bmagerr1,double,1,,,B (Johnson) Magnitude Upper Unc,,mag,,0,0,0,78,14.7f
+TD,sy_bmagerr2,double,1,,,B (Johnson) Magnitude Lower Unc,,mag,,0,0,0,79,14.7f
+TD,sy_vmag,double,1,,,V (Johnson) Magnitude,,mag,,0,1,0,80,14.7f
+TD,sy_vmagerr1,double,1,,,V (Johnson) Magnitude Upper Unc,,mag,,0,1,0,81,14.7f
+TD,sy_vmagerr2,double,1,,,V (Johnson) Magnitude Lower Unc,,mag,,0,1,0,82,14.7f
+TD,sy_jmag,double,1,,,J (2MASS) Magnitude,,mag,,0,0,0,83,14.7f
+TD,sy_jmagerr1,double,1,,,J (2MASS) Magnitude Upper Unc,,mag,,0,0,0,84,14.7f
+TD,sy_jmagerr2,double,1,,,J (2MASS) Magnitude Lower Unc,,mag,,0,0,0,85,14.7f
+TD,sy_hmag,double,1,,,H (2MASS) Magnitude,,mag,,0,0,0,86,14.7f
+TD,sy_hmagerr1,double,1,,,H (2MASS) Magnitude Upper Unc,,mag,,0,0,0,87,14.7f
+TD,sy_hmagerr2,double,1,,,H (2MASS) Magnitude Lower Unc,,mag,,0,0,0,88,14.7f
+TD,sy_kmag,double,1,,,Ks (2MASS) Magnitude,,mag,,0,1,0,89,14.7f
+TD,sy_kmagerr1,double,1,,,Ks (2MASS) Magnitude Upper Unc,,mag,,0,1,0,90,14.7f
+TD,sy_kmagerr2,double,1,,,Ks (2MASS) Magnitude Lower Unc,,mag,,0,1,0,91,14.7f
+TD,sy_umag,double,1,,,u (Sloan) Magnitude,,mag,,0,0,0,92,14.7f
+TD,sy_umagerr1,double,1,,,u (Sloan) Magnitude Upper Unc,,mag,,0,0,0,93,14.7f
+TD,sy_umagerr2,double,1,,,u (Sloan) Magnitude Lower Unc,,mag,,0,0,0,94,14.7f
+TD,sy_rmag,double,1,,,r (Sloan) Magnitude,,mag,,0,0,0,95,14.7f
+TD,sy_rmagerr1,double,1,,,r (Sloan) Magnitude Upper Unc,,mag,,0,0,0,96,14.7f
+TD,sy_rmagerr2,double,1,,,r (Sloan) Magnitude Lower Unc,,mag,,0,0,0,97,14.7f
+TD,sy_imag,double,1,,,i (Sloan) Magnitude,,mag,,0,0,0,98,14.7f
+TD,sy_imagerr1,double,1,,,i (Sloan) Magnitude Upper Unc,,mag,,0,0,0,99,14.7f
+TD,sy_imagerr2,double,1,,,i (Sloan) Magnitude Lower Unc,,mag,,0,0,0,100,14.7f
+TD,sy_zmag,double,1,,,z (Sloan) Magnitude,,mag,,0,0,0,101,14.7f
+TD,sy_zmagerr1,double,1,,,z (Sloan) Magnitude Upper Unc,,mag,,0,0,0,102,14.7f
+TD,sy_zmagerr2,double,1,,,z (Sloan) Magnitude Lower Unc,,mag,,0,0,0,103,14.7f
+TD,sy_w1mag,double,1,,,W1 (WISE) Magnitude,,mag,,0,0,0,104,14.7f
+TD,sy_w1magerr1,double,1,,,W1 (WISE) Magnitude Upper Unc,,mag,,0,0,0,105,14.7f
+TD,sy_w1magerr2,double,1,,,W1 (WISE) Magnitude Lower Unc,,mag,,0,0,0,106,14.7f
+TD,sy_w2mag,double,1,,,W2 (WISE) Magnitude,,mag,,0,0,0,107,14.7f
+TD,sy_w2magerr1,double,1,,,W2 (WISE) Magnitude Upper Unc,,mag,,0,0,0,108,14.7f
+TD,sy_w2magerr2,double,1,,,W2 (WISE) Magnitude Lower Unc,,mag,,0,0,0,109,14.7f
+TD,sy_w3mag,double,1,,,W3 (WISE) Magnitude,,mag,,0,0,0,110,14.7f
+TD,sy_w3magerr1,double,1,,,W3 (WISE) Magnitude Upper Unc,,mag,,0,0,0,111,14.7f
+TD,sy_w3magerr2,double,1,,,W3 (WISE) Magnitude Lower Unc,,mag,,0,0,0,112,14.7f
+TD,sy_w4mag,double,1,,,W4 (WISE) Magnitude,,mag,,0,0,0,113,14.7f
+TD,sy_w4magerr1,double,1,,,W4 (WISE) Magnitude Upper Unc,,mag,,0,0,0,114,14.7f
+TD,sy_w4magerr2,double,1,,,W4 (WISE) Magnitude Lower Unc,,mag,,0,0,0,115,14.7f
+TD,sy_gmag,double,1,,,g (Sloan) Magnitude,,mag,,0,0,0,116,14.7f
+TD,sy_gmagerr1,double,1,,,g (Sloan) Magnitude Upper Unc,,mag,,0,0,0,117,14.7f
+TD,sy_gmagerr2,double,1,,,g (Sloan) Magnitude Lower Unc,,mag,,0,0,0,118,14.7f
+TD,sy_gaiamag,double,1,,,Gaia Magnitude,,mag,,0,1,0,119,14.7f
+TD,sy_gaiamagerr1,double,1,,,Gaia Magnitude Upper Unc,,mag,,0,1,0,120,14.7f
+TD,sy_gaiamagerr2,double,1,,,Gaia Magnitude Lower Unc,,mag,,0,1,0,121,14.7f
+TD,sy_tmag,double,1,,,TESS Magnitude,,mag,,0,0,0,122,14.7f
+TD,sy_tmagerr1,double,1,,,TESS Magnitude Upper Unc,,mag,,0,0,0,123,14.7f
+TD,sy_tmagerr2,double,1,,,TESS Magnitude Lower Unc,,mag,,0,0,0,124,14.7f
+TD,pl_tsystemref,char,1,,,Time Reference Frame and Standard,,,,0,0,0,125,14s
+TD,sy_kepmag,double,1,,,Kepler Magnitude,,mag,,0,0,0,126,6.3f
+TD,sy_kepmagerr1,double,1,,,Kepler Magnitude Upper Unc,,mag,,0,0,0,127,6.3f
+TD,sy_kepmagerr2,double,1,,,Kepler Magnitude Lower Unc,,mag,,0,0,0,128,6.3f

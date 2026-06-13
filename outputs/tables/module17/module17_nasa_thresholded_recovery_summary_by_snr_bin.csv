@@ -1,0 +1,6 @@
+epoch_expected_event_snr_bin,n_trials,n_primary_period_recovered,n_primary_recovery_passes_q99_null,primary_recovery_fraction,primary_q99_null_fraction
+"[0,3)",0,0,0,,
+"[3,5)",35,3,0,0.08571428571428572,0.0
+"[5,7)",30,7,2,0.23333333333333334,0.06666666666666667
+"[7,10)",20,5,0,0.25,0.0
+>=10,40,15,12,0.375,0.3

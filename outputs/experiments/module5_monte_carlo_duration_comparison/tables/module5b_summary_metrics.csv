@@ -1,0 +1,2 @@
+experiment_name,target_ra_deg,target_dec_deg,n_observations,period_min_days,period_max_days,n_periods,n_random_phases,duration_hours_values,random_seed
+module5_monte_carlo_duration_comparison,332.05877569342545,-11.474918395157134,963,1.0,180.0,180,2000,"[1.0, 6.0, 12.0]",12345

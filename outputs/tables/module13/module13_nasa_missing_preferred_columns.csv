@@ -1,0 +1,6 @@
+source_table,preferred_column,missing
+TD,hostname,True
+TD,tran_flag,True
+TD,discoverymethod,True
+TD,soltype,True
+TD,pl_controv_flag,True

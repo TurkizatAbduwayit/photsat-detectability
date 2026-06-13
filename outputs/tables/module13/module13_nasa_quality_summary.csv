@@ -1,0 +1,14 @@
+quality_flag,n_rows,n_true,fraction_true
+valid_ra_deg,587,587,1.0
+valid_dec_deg,587,587,1.0
+valid_sky_position,587,587,1.0
+has_gaia_g_mag,587,587,1.0
+has_period_days,587,587,1.0
+has_duration_days,587,587,1.0
+has_depth_flux,587,587,1.0
+period_positive,587,587,1.0
+duration_positive,587,587,1.0
+depth_positive,587,587,1.0
+period_in_1_90d,587,540,0.919931856899489
+gaia_g_between_6_14,587,470,0.8006814310051107
+usable_for_next_window_step,587,587,1.0

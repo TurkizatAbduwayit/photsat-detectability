@@ -1,0 +1,11 @@
+catalogue_column,canonical_column,unit_conversion,notes
+pl_name,target_id/target_name,none,target_id uses pl_name when available
+hostname,host_name,none,host star name
+ra,ra_deg,none,decimal degrees
+dec,dec_deg,none,decimal degrees
+sy_gaiamag,gaia_g_mag,none,Gaia G magnitude
+pl_orbper,period_days,none,days
+pl_tranmid,epoch_raw_value,none,raw archive epoch; time system alignment deferred to Module 14
+pl_trandur,duration_days,hours / 24,archive transit duration is treated as hours
+pl_trandep,depth_flux,percent / 100,archive transit depth is treated as percent
+discoverymethod,discovery_method,none,metadata only

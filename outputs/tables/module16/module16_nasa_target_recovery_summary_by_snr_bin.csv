@@ -1,0 +1,6 @@
+epoch_expected_event_snr_bin,n_trials,n_successful_trials,n_period_recovered,recovery_fraction
+"[0,3)",0,0,0,
+"[3,5)",35,35,3,0.08571428571428572
+"[5,7)",30,30,7,0.23333333333333334
+"[7,10)",20,20,5,0.25
+>=10,40,40,15,0.375

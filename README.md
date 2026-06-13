@@ -1,80 +1,86 @@
 # PhotSat Detectability
 
-## Project Overview
+This repository contains a diagnostic pipeline for testing whether PhotSat-like observations can sample and recover transit- or eclipse-like events.
 
-This project estimates PhotSat's ability to catch and recover transit-like or eclipse-like events. The current implementation uses the 2028 pointing schedule, a simplified PhotSat field-of-view model, WIDE/RED photometric performance, synthetic light curves, Box Least Squares (BLS) recovery tests, and NASA Exoplanet Archive target parameters.
+The project uses the 2028 pointing schedule, a simplified PhotSat field-of-view model, WIDE/RED photometric performance estimates, synthetic light curves, Box Least Squares (BLS) recovery tests, and NASA Exoplanet Archive target parameters.
 
-The results are diagnostics, not confirmed detections. The FoV model is simplified, the light curves are simulated, and the NASA-target part uses catalogue parameters to simulate PhotSat light curves rather than real PhotSat observed fluxes.
+The outputs should be read as simulation and recovery diagnostics. They are not detections in PhotSat data.
 
-## Current Status
+## Repository Layout
 
-Modules 1-17 are implemented. The project has moved beyond the old Modules 1-12 baseline:
+- `src/photsat/`: reusable pipeline code.
+- `notebooks/`: module notebooks used to generate tables and figures.
+- `tests/`: unit tests for the package code.
+- `data/`: local input data and cached external catalogues.
+- `outputs/tables/`: generated CSV outputs.
+- `outputs/figures/`: generated figures.
+- `outputs/experiments/`: supplemental experiment outputs.
+- `docs/`: short written summaries for completed modules.
 
-- Modules 1-12 build the baseline synthetic detectability workflow.
-- Supplemental experiments test Monte Carlo event-duration effects, bright/deep/duration recovery, null thresholds for that sweep, and Gaia-G-only recovery.
-- Modules 13-17 add a real-target diagnostic pipeline based on NASA Exoplanet Archive tables.
+## Pipeline Summary
 
-The project is ready for final presentation and report preparation after documentation cleanup. The recommended next step is not a new science module unless the supervisor asks for one.
+Modules 1-3 define the basic package utilities: coordinate handling, pointing-file I/O, FoV evaluation, and observation-window construction.
 
-## What The Pipeline Does
+Modules 4-12 build the synthetic baseline workflow:
 
-The current pipeline:
+- compute a single-target observation window;
+- estimate event sampling for periodic events;
+- apply WIDE/RED noise estimates;
+- inject box-shaped events into synthetic light curves;
+- run BLS period recovery;
+- expand the test into injection-recovery grids;
+- sample representative sky positions;
+- estimate no-signal BLS thresholds.
 
-- Reads 2028 monthly pointing files.
-- Computes target observation windows using a simplified `PhotSatFOV` model.
-- Assigns WIDE/RED band labels.
-- Estimates event catch probability.
-- Applies WIDE/RED photometric noise.
-- Injects box-shaped transit/eclipse-like events.
-- Runs BLS period recovery.
-- Runs injection-recovery grids.
-- Samples representative sky positions.
-- Estimates null BLS thresholds.
-- Builds NASA Exoplanet Archive target tables.
-- Screens NASA targets by expected S/N.
-- Runs limited BLS recovery for top-priority NASA targets.
-- Applies target-specific null thresholds.
+Supplemental notebooks test Monte Carlo phase averaging, brighter/deeper event settings, duration sweeps, and a Gaia-G-only recovery sweep.
 
-## Module Summary
+Modules 13-17 add the NASA-target diagnostic workflow:
 
-| Module | Purpose | Main code/notebook | Main outputs | Status |
-| --- | --- | --- | --- | --- |
-| 1 | Coordinate geometry | `src/photsat/coordinates.py` | helper functions and tests | implemented |
-| 2 | 2028 pointing I/O | `src/photsat/io.py` | pointing-table readers | implemented |
-| 3 | PhotSat FoV and windows | `src/photsat/fov.py`, `src/photsat/window.py` | target window helpers | implemented |
-| 4 | Single-target observation window | `notebooks/01_observation_window_single_target.ipynb` | `outputs/tables/module4_*`, `outputs/figures/module4/` | implemented |
-| 5 | Periodic event catch probability | `notebooks/02_periodic_event_catch_probability_single_target.ipynb` | `outputs/tables/module5_*`, `outputs/figures/module5/` | implemented |
-| 6 | WIDE/RED noise model | `notebooks/03_photsat_noise_model.ipynb` | `outputs/tables/module6_*`, `outputs/figures/module6/` | implemented |
-| 7 | Synthetic light-curve injection | `src/photsat/lightcurve.py`, `notebooks/04_synthetic_light_curve_injection_single_target.ipynb` | `outputs/tables/module7_*`, `outputs/figures/module7/` | implemented |
-| 8 | Single-target BLS recovery | `src/photsat/recovery.py`, `notebooks/05_bls_recovery_single_target.ipynb` | `outputs/tables/module8_*`, `outputs/figures/module8/` | implemented |
-| 9 | Controlled injection-recovery grid | `src/photsat/injection_recovery.py`, `notebooks/06_injection_recovery_grid_single_target.ipynb` | `outputs/tables/module9_*`, `outputs/figures/module9/` | implemented |
-| 10 | Sky-position sampling | `src/photsat/sky_sampling.py`, `notebooks/07_sky_position_sampling.ipynb` | `outputs/tables/module10_*`, `outputs/figures/module10/` | implemented |
-| 11 | Representative-position recovery | `src/photsat/position_recovery.py`, `notebooks/08_representative_position_injection_recovery.ipynb` | `outputs/tables/module11_*`, `outputs/figures/module11/` | implemented |
-| 12 | Baseline null BLS thresholds | `src/photsat/null_thresholds.py`, `notebooks/09_bls_null_thresholds.ipynb` | `outputs/tables/module12_*`, `outputs/figures/module12/` | implemented |
-| 13 | NASA catalogue schema and canonical targets | `src/photsat/catalogue.py`, `notebooks/11_module13_nasa_catalogue_schema_inspection.ipynb` | `outputs/tables/module13/` | implemented |
-| 14 | NASA-target windows and event sampling | `src/photsat/target_sampling.py`, `notebooks/12_module14_nasa_target_windows_event_sampling.ipynb` | `outputs/tables/module14/`, `outputs/figures/module14/` | implemented |
-| 15 | NASA-target expected S/N screening | `src/photsat/target_snr.py`, `notebooks/13_module15_nasa_target_expected_snr_screening.ipynb` | `outputs/tables/module15/`, `outputs/figures/module15/` | implemented |
-| 16 | Limited NASA priority-target BLS recovery | `src/photsat/target_recovery.py`, `notebooks/14_module16_nasa_priority_target_bls_recovery.ipynb` | `outputs/tables/module16/`, `outputs/figures/module16/` | implemented |
-| 17 | Target-specific NASA null thresholds | `src/photsat/target_null_thresholds.py`, `notebooks/15_module17_nasa_priority_target_null_thresholds.ipynb` | `outputs/tables/module17/`, `outputs/figures/module17/` | implemented |
+- inspect NASA Exoplanet Archive schemas and prepare a canonical target table;
+- compute PhotSat observation windows for catalogue targets;
+- estimate expected event S/N;
+- run limited BLS recovery for selected high-priority targets;
+- compare those recovery trials with target-specific no-signal thresholds.
 
-## Data Used
+## Module Index
 
-- `data/raw/pointing/2028.zip`: 12 monthly PhotSat pointing files.
-- `data/raw/performance/Photsat_performances.pdf`: WIDE/RED/UV performance coefficients used by the noise model.
-- `data/raw/docs/PhotSat_project.pdf`: project context and pointing-data description.
-- `data/external/nasa_exoplanet_archive/`: cached NASA Exoplanet Archive tables used by Module 13.
-- `outputs/`: generated tables, figures, experiment outputs, and reports.
+| Module | Main purpose | Main notebook |
+| --- | --- | --- |
+| 1-3 | package utilities, FoV, and window helpers | package code in `src/photsat/` |
+| 4 | single-target observation window | `notebooks/01_observation_window_single_target.ipynb` |
+| 5 | event catch probability | `notebooks/02_periodic_event_catch_probability_single_target.ipynb` |
+| 5b | Monte Carlo duration comparison | `notebooks/02b_periodic_event_catch_probability_monte_carlo_duration_comparison.ipynb` |
+| 6 | WIDE/RED noise model | `notebooks/03_photsat_noise_model.ipynb` |
+| 7 | synthetic light-curve injection | `notebooks/04_synthetic_light_curve_injection_single_target.ipynb` |
+| 8 | single-target BLS recovery | `notebooks/05_bls_recovery_single_target.ipynb` |
+| 9 | controlled injection-recovery grid | `notebooks/06_injection_recovery_grid_single_target.ipynb` |
+| 10 | sky-position sampling | `notebooks/07_sky_position_sampling.ipynb` |
+| 10b | duration-sweep sky sampling | `notebooks/07b_sky_position_sampling_bright_deep_duration_sweep.ipynb` |
+| 11 | representative-position recovery | `notebooks/08_representative_position_injection_recovery.ipynb` |
+| 11b | bright/deep/duration recovery sweep | `notebooks/08b_representative_position_injection_recovery_bright_deep_duration_sweep.ipynb` |
+| 11c | Gaia-G-only recovery sweep | `notebooks/08c_g_magnitude_only_recovery_sweep.ipynb` |
+| 12 | baseline null BLS thresholds | `notebooks/09_bls_null_thresholds.ipynb` |
+| 12b | experiment null thresholds | `notebooks/09b_bls_null_thresholds_bright_deep_duration_sweep.ipynb` |
+| 13 | NASA catalogue schema inspection | `notebooks/11_module13_nasa_catalogue_schema_inspection.ipynb` |
+| 14 | NASA-target windows and event sampling | `notebooks/12_module14_nasa_target_windows_event_sampling.ipynb` |
+| 15 | NASA-target expected S/N screening | `notebooks/13_module15_nasa_target_expected_snr_screening.ipynb` |
+| 16 | priority-target BLS recovery | `notebooks/14_module16_nasa_priority_target_bls_recovery.ipynb` |
+| 17 | target-specific null thresholds | `notebooks/15_module17_nasa_priority_target_null_thresholds.ipynb` |
 
-## Key Outputs
+## Data
 
-Main output folders:
+Main local inputs:
 
-- `outputs/tables/`
-- `outputs/figures/`
-- `outputs/experiments/`
-- `docs/`
+- `data/raw/pointing/2028.zip`: monthly PhotSat pointing files for 2028.
+- `data/raw/performance/Photsat_performances.pdf`: PhotSat performance information used by the noise model.
+- `data/raw/docs/PhotSat_project.pdf`: project and pointing-data background.
+- `data/external/nasa_exoplanet_archive/`: cached NASA Exoplanet Archive tables.
 
-Key CSV files:
+Generated outputs are stored under `outputs/tables/`, `outputs/figures/`, and `outputs/experiments/`.
+
+## Selected Outputs
+
+Useful generated tables include:
 
 - `outputs/tables/module10_representative_positions.csv`
 - `outputs/tables/module11_representative_position_recovery_trials.csv`
@@ -86,19 +92,11 @@ Key CSV files:
 - `outputs/tables/module16/module16_nasa_target_recovery_trials.csv`
 - `outputs/tables/module17/module17_nasa_module16_recovery_with_null_flags.csv`
 
-Verified NASA-target table sizes:
+The NASA-target branch currently uses 540 period-filtered catalogue targets for Modules 14-15. Module 16 runs 125 synthetic recovery trials for 25 selected targets, and Module 17 runs 1250 target-specific no-signal trials.
 
-- Module 13 canonical NASA targets: 587 rows.
-- Module 13 period 1-90 day subset: 540 rows.
-- Module 14 target sampling summary: 540 rows.
-- Module 15 priority tables: top 25 and top 100 exist.
-- Module 16 priority recovery trials: 125 rows for 25 selected targets.
-- Module 17 null BLS trials: 1250 rows.
-- Module 17 q99-passing primary period-recovery rows: 14.
+## Environment
 
-## Installation / Environment
-
-Create and activate the conda environment:
+Create the conda environment and install the package in editable mode:
 
 ```powershell
 conda env create -f environment.yml
@@ -106,33 +104,28 @@ conda activate photsat
 pip install -e .
 ```
 
-Run the tests:
+Run the tests with:
 
 ```powershell
 python -m pytest
 ```
 
-BLS-related code and tests require `astropy`. The environment file includes it; a different environment must install it separately.
+The BLS code depends on `astropy`; it is included in `environment.yml`.
 
-## Reproducibility Notes
+## Reproducing Outputs
 
-Generated outputs are already stored in `outputs/`. Notebooks should be run selectively and in order when an output needs to be regenerated. Do not re-download NASA data by default; use the cached files under `data/external/nasa_exoplanet_archive/` unless a refresh is part of the task.
+The generated tables and figures are already present in `outputs/`. Rerun notebooks only when a specific output needs to be regenerated.
 
-Do not rerun every heavy notebook by default. Modules 16 and 17 run BLS grids for selected NASA targets and can take longer than the earlier diagnostic notebooks.
+Use the cached NASA files in `data/external/nasa_exoplanet_archive/` unless the task explicitly requires a fresh download. The later BLS notebooks, especially Modules 16 and 17, take longer than the earlier geometry and timing notebooks.
 
-## Scientific Assumptions And Limits
+## Assumptions and Limits
 
-- The FoV model is simplified: square FoV, fixed roll assumption, and simplified WIDE/RED detector layout.
-- The light curves are synthetic, based on pointing windows and injected events.
-- BLS period recovery is a diagnostic, not a confirmed detection.
-- Expected S/N is a screening metric, not a detection claim.
-- q95/q99 null thresholds are first-pass empirical thresholds, not final false-alarm probability calibration.
-- NASA target recovery uses catalogue parameters and simulated PhotSat light curves, not real PhotSat observed fluxes.
-- The current project does not claim all-sky completeness.
-- Binary systems are represented through generic deeper/longer box-event simulations; there is not yet a dedicated real eclipsing-binary catalogue pipeline.
+- The FoV model is simplified: square footprint, fixed roll assumption, and simplified WIDE/RED detector layout.
+- The light curves are simulated from pointing windows and injected box-shaped events.
+- BLS recovery is used as a diagnostic period-recovery test, not as a detection claim.
+- Expected S/N is used for screening and prioritization only.
+- q95/q99 null thresholds are empirical diagnostics, not a formal false-alarm calibration.
+- NASA-target recovery uses catalogue parameters and simulated PhotSat light curves, not observed PhotSat fluxes.
+- The project does not claim all-sky completeness.
 - There is no full 540-target BLS brute-force recovery.
-- There is no full instrument, roll, overlap, or systematics model.
-
-## Recommended Next Step
-
-Prepare the final presentation and report using the existing Modules 1-17 outputs. Add a new science module only if the supervisor asks for one.
+- Instrument systematics, overlap effects, detailed roll modelling, and a dedicated eclipsing-binary catalogue pipeline are outside the current implementation.
